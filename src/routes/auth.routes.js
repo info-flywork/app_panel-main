@@ -14,6 +14,14 @@ const {
 
 const router = express.Router();
 
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: env.nodeEnv === "production"
+  };
+}
+
 function issueSession(res, user) {
   const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
@@ -22,9 +30,7 @@ function issueSession(res, user) {
   );
 
   res.cookie("token", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: env.nodeEnv === "production",
+    ...sessionCookieOptions(),
     maxAge: 24 * 60 * 60 * 1000
   });
 
@@ -209,7 +215,7 @@ router.post("/resend-code", async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("token");
+  res.clearCookie("token", sessionCookieOptions());
   return res.json({ message: "Çıkış yapıldı." });
 });
 

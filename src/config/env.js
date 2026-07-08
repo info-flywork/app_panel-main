@@ -4,6 +4,8 @@ dotenv.config();
 
 const env = {
   port: Number(process.env.PORT || 4000),
+  host: process.env.HOST || "0.0.0.0",
+  publicUrl: (process.env.APP_URL || "").replace(/\/$/, ""),
   nodeEnv: process.env.NODE_ENV || "development",
   db: {
     host: process.env.DB_HOST || "localhost",

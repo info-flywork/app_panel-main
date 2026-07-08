@@ -11,6 +11,10 @@ const env = require("./config/env");
 
 const app = express();
 
+if (env.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -125,11 +129,20 @@ app.get("/health", (_, res) => {
   return res.json({ ok: true });
 });
 
+app.use("/api", (_, res) => {
+  return res.status(404).json({ message: "API endpoint bulunamadi." });
+});
+
+app.use((_, res) => {
+  return res.redirect("/login.html");
+});
+
 async function start() {
   try {
     await testDbConnection();
-    app.listen(env.port, () => {
-      console.log(`Server hazir: http://localhost:${env.port}`);
+    app.listen(env.port, env.host, () => {
+      const publicUrl = env.publicUrl || `http://localhost:${env.port}`;
+      console.log(`Server hazir: ${publicUrl}`);
     });
   } catch (error) {
     console.error("DB baglantisi kurulamadi:", error.message);

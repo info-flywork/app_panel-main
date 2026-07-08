@@ -112,6 +112,14 @@
       let currentFilter = "ALL";
       let searchTerm = "";
       let sessionUser = null;
+      const VISIBLE_PANEL_SLUGS = new Set([
+        "slim30",
+        "friendify",
+        "mindcoach",
+        "chatface",
+        "homeworksnap",
+        "breathpath"
+      ]);
 
       function applyRoleUi() {
         const isManager = PanelAuth.isManager(sessionUser);
@@ -364,7 +372,10 @@
         }
 
         const data = await response.json();
-        apps = Array.isArray(data.apps) ? data.apps : [];
+        const loadedApps = Array.isArray(data.apps) ? data.apps : [];
+        apps = loadedApps.filter((app) =>
+          VISIBLE_PANEL_SLUGS.has(String(app?.panelSlug || "").toLowerCase())
+        );
         renderList();
       }
 

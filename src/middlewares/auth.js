@@ -9,9 +9,13 @@ const ROLES = {
 
 function authRequired(req, res, next) {
   const token = req.cookies?.token;
+  const isApiRequest = req.originalUrl.startsWith("/api/");
 
   if (!token) {
-    return res.status(401).json({ message: "Oturum bulunamadi." });
+    if (isApiRequest) {
+      return res.status(401).json({ message: "Oturum bulunamadi." });
+    }
+    return res.redirect("/login.html");
   }
 
   try {
@@ -19,7 +23,10 @@ function authRequired(req, res, next) {
     req.user = payload;
     return next();
   } catch (error) {
-    return res.status(401).json({ message: "Gecersiz oturum." });
+    if (isApiRequest) {
+      return res.status(401).json({ message: "Gecersiz oturum." });
+    }
+    return res.redirect("/login.html");
   }
 }
 
