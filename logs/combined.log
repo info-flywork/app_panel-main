@@ -1,0 +1,9 @@
+{"level":"info","message":"Database connected successfully","service":"breathpath-api","timestamp":"2026-06-12 14:59:55"}
+{"level":"info","message":"Server running on port 3026","service":"breathpath-api","timestamp":"2026-06-12 14:59:56"}
+{"level":"info","message":"Environment: development","service":"breathpath-api","timestamp":"2026-06-12 14:59:56"}
+{"level":"info","message":"Database connected successfully","service":"breathpath-api","timestamp":"2026-06-12 14:59:56"}
+{"level":"info","message":"[2026-06-12T12:00:28.720Z] GET /panel/health - IP: ::ffff:127.0.0.1","service":"breathpath-api","timestamp":"2026-06-12 15:00:28"}
+{"level":"info","message":"[2026-06-12T12:00:28.730Z] GET /panel/analyse - IP: ::ffff:127.0.0.1","service":"breathpath-api","timestamp":"2026-06-12 15:00:28"}
+{"level":"info","message":"[2026-06-12T12:01:00.222Z] GET /panel/health - IP: ::ffff:127.0.0.1","service":"breathpath-api","timestamp":"2026-06-12 15:01:00"}
+{"level":"info","message":"[2026-06-12T12:01:00.229Z] GET /panel/analyse - IP: ::ffff:127.0.0.1","service":"breathpath-api","timestamp":"2026-06-12 15:01:00"}
+{"level":"info","message":"SIGTERM signal received: closing HTTP server","service":"breathpath-api","timestamp":"2026-06-12 15:04:35"}
