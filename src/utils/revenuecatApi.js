@@ -370,6 +370,20 @@ function humanizeStoreProduct(storeId) {
     }
     return "HomeworkSnap Pro";
   }
+  if (
+    lower.includes("livelingola") ||
+    lower.includes("live_lingola") ||
+    lower.includes("live-lingola") ||
+    lower.includes("live.lingola")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Live Lingola Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Live Lingola Pro (aylık)";
+    }
+    return "Live Lingola Pro";
+  }
   if (lower.includes("lingola") || lower.includes("lingolabuddy")) {
     if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
       return "Lingola Buddy Pro (yıllık)";

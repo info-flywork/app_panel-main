@@ -36,6 +36,10 @@ function resolvePanelApiKey(app) {
     return env.lingolabuddyPanelApiKey;
   }
 
+  if (app?.panelSlug === "live-lingola" && env.liveLingolaPanelApiKey) {
+    return env.liveLingolaPanelApiKey;
+  }
+
   if (app?.panelSlug === "homeworksnap" && env.homeworksnapPanelApiKey) {
     return env.homeworksnapPanelApiKey;
   }
@@ -66,6 +70,7 @@ function buildPanelHeaders(app) {
     app?.panelSlug === "breathpath" ||
     app?.panelSlug === "yogiface" ||
     app?.panelSlug === "lingolabuddy" ||
+    app?.panelSlug === "live-lingola" ||
     app?.panelSlug === "homeworksnap" ||
     app?.panelSlug === "aulix" ||
     app?.panelSlug === "nightflow"

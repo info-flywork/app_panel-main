@@ -343,6 +343,10 @@
         window.LingolaBuddyPanel.openUserById(userId);
         return;
       }
+      if (userId && window.LiveLingolaPanel?.openUserById) {
+        window.LiveLingolaPanel.openUserById(userId);
+        return;
+      }
       if (userId && window.HomeworkSnapPanel?.openUserById) {
         window.HomeworkSnapPanel.openUserById(userId);
         return;

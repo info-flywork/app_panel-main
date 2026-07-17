@@ -1259,6 +1259,38 @@ router.get("/:id/proxy/chats/:chatId", authRequired, async (req, res) => {
   return res.status(proxyStatusCode(result)).json(result);
 });
 
+router.get("/:id/proxy/translations", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "type", "favorite"]);
+  const url = `${ctx.endpoints.translations}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/translations/:translationId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const translationId = encodeURIComponent(String(req.params.translationId || "").trim());
+  if (!translationId) return res.status(400).json({ message: "Gecersiz ceviri id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/translations/${translationId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/logs", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "level"]);
+  const url = `${ctx.endpoints.logs}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
 router.get("/:id/proxy/tracks", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);
   if (!ctx) return;

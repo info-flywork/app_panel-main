@@ -109,6 +109,10 @@ app.get("/apps/:id/lingolabuddy", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-lingolabuddy.html"));
 });
 
+app.get("/apps/:id/live-lingola", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-live-lingola.html"));
+});
+
 app.get("/apps/:id/homeworksnap", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-homeworksnap.html"));
 });

@@ -35,6 +35,9 @@ function resolveRevenueCatProjectId(app) {
   if (slug === "lingolabuddy" && env.lingolabuddyRevenuecatProjectId) {
     return env.lingolabuddyRevenuecatProjectId;
   }
+  if (slug === "live-lingola" && env.liveLingolaRevenuecatProjectId) {
+    return env.liveLingolaRevenuecatProjectId;
+  }
   if (slug === "homeworksnap" && env.homeworksnapRevenuecatProjectId) {
     return env.homeworksnapRevenuecatProjectId;
   }
@@ -73,6 +76,9 @@ function resolveRevenueCatApiKey(app) {
   }
   if (slug === "lingolabuddy" && env.lingolabuddyRevenuecatApiKey) {
     return env.lingolabuddyRevenuecatApiKey;
+  }
+  if (slug === "live-lingola" && env.liveLingolaRevenuecatApiKey) {
+    return env.liveLingolaRevenuecatApiKey;
   }
   if (slug === "homeworksnap" && env.homeworksnapRevenuecatApiKey) {
     return env.homeworksnapRevenuecatApiKey;

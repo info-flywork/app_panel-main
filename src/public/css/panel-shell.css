@@ -238,6 +238,20 @@ body.theme-lingolabuddy.shell-body {
     var(--bg);
 }
 
+body.theme-live-lingola {
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-soft: rgba(14, 165, 233, 0.12);
+  --accent-glow: rgba(14, 165, 233, 0.25);
+}
+
+body.theme-live-lingola.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(14, 165, 233, 0.14), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(45, 212, 191, 0.09), transparent),
+    var(--bg);
+}
+
 body.theme-homeworksnap {
   --accent: #7c3aed;
   --accent-hover: #6d28d9;
