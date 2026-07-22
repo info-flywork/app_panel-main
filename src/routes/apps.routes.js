@@ -195,6 +195,22 @@ async function ensureAppColumns() {
     }
   }
 
+  try {
+    await pool.query(
+      `
+      UPDATE applications
+      SET api_base_url = ?
+      WHERE LOWER(panel_slug) = 'fitgym'
+        AND (api_base_url IS NULL OR api_base_url LIKE '%fitness.duyari.com.tr%')
+      `,
+      ["https://fitgym.fly-work.com/panel/v1"]
+    );
+  } catch (error) {
+    if (error?.code !== "ER_NO_SUCH_TABLE") {
+      throw error;
+    }
+  }
+
   ensuredAppColumns = true;
 }
 
@@ -377,8 +393,18 @@ router.get("/:id/proxy/health", authRequired, async (req, res) => {
   return proxyGet(req, res, (endpoints) => endpoints.health, { expectJson: false });
 });
 
+const PANEL_SLOW_TIMEOUT_MS = 30000;
+
 router.get("/:id/proxy/analyse", authRequired, async (req, res) => {
-  return proxyGet(req, res, (endpoints) => endpoints.analyse, { expectJson: true });
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const url = ctx.endpoints.analyse;
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { expectJson: true, timeoutMs: PANEL_SLOW_TIMEOUT_MS })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
 });
 
 router.get("/:id/proxy/users", authRequired, async (req, res) => {
@@ -404,6 +430,11 @@ router.get("/:id/proxy/users", authRequired, async (req, res) => {
     if (req.query.limit) params.set("limit", String(req.query.limit));
     if (req.query.search) params.set("search", String(req.query.search));
     if (req.query.premium) params.set("premium", String(req.query.premium));
+    if (req.query.plan) params.set("plan", String(req.query.plan));
+    if (req.query.status) params.set("status", String(req.query.status));
+    if (req.query.hasTokens) params.set("hasTokens", String(req.query.hasTokens));
+    if (req.query.role) params.set("role", String(req.query.role));
+    if (req.query.language) params.set("language", String(req.query.language));
 
     const qs = params.toString();
     const url = qs ? `${endpoints.users}?${qs}` : endpoints.users;
@@ -427,15 +458,27 @@ router.get("/:id/proxy/purchases", authRequired, async (req, res) => {
     "page",
     "limit",
     "userId",
+    "deviceId",
+    "search",
     "source",
     "eventType",
     "premiumGranted",
     "status",
     "productId",
+    "processed",
     "from",
     "to"
   ]);
   const url = `${ctx.endpoints.purchases}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/notifications", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "isRead", "is_read", "deviceId"]);
+  const url = `${ctx.endpoints.notifications || joinApiPath(ctx.endpoints.base, "/notifications")}${qs}`;
   const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
   return res.status(proxyStatusCode(result)).json(result);
 });
@@ -1215,6 +1258,22 @@ router.patch("/:id/proxy/users/:userId", authRequired, async (req, res) => {
   }
 });
 
+router.post("/:id/proxy/users", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  if (!isManagerRole(req.user?.role)) {
+    return res.status(403).json({ message: "Bu islem icin yetkiniz yok." });
+  }
+  if (!ctx.endpoints.users) {
+    return res.status(400).json({ message: "Users URL tanimli degil." });
+  }
+  return proxyExternalWrite(req, res, ctx, {
+    url: ctx.endpoints.users,
+    method: "POST",
+    defaultCreated: 201
+  });
+});
+
 router.get("/:id/proxy/homework-images", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);
   if (!ctx) return;
@@ -1291,6 +1350,731 @@ router.get("/:id/proxy/logs", authRequired, async (req, res) => {
   return res.status(proxyStatusCode(result)).json(result);
 });
 
+router.get("/:id/proxy/options", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const url = ctx.endpoints.options || joinApiPath(ctx.endpoints.base, "/options");
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/tasks", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "completed", "userId", "date"]);
+  const url = `${ctx.endpoints.tasks || joinApiPath(ctx.endpoints.base, "/tasks")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/routines", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "category", "premium"]);
+  const url = `${ctx.endpoints.routines || joinApiPath(ctx.endpoints.base, "/routines")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/routines", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.routines || joinApiPath(ctx.endpoints.base, "/routines");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/routines/:routineId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const routineId = encodeURIComponent(String(req.params.routineId || "").trim());
+  if (!routineId) return res.status(400).json({ message: "Gecersiz rutin id." });
+  const url = joinApiPath(ctx.endpoints.base, `/routines/${routineId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/routines/:routineId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const routineId = encodeURIComponent(String(req.params.routineId || "").trim());
+  if (!routineId) return res.status(400).json({ message: "Gecersiz rutin id." });
+  const qs = buildProxyQuery(req.query, ["force"]);
+  const url = `${joinApiPath(ctx.endpoints.base, `/routines/${routineId}`)}${qs}`;
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/events", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search"]);
+  const url = `${ctx.endpoints.events || joinApiPath(ctx.endpoints.base, "/events")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/moods", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search"]);
+  const url = `${ctx.endpoints.moods || joinApiPath(ctx.endpoints.base, "/moods")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/game-sessions", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "userId", "solved"]);
+  const url = `${ctx.endpoints.gameSessions || joinApiPath(ctx.endpoints.base, "/game-sessions")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/chip-purchases", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "userId"]);
+  const url = `${ctx.endpoints.chipPurchases || joinApiPath(ctx.endpoints.base, "/chip-purchases")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/podcasts", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status", "category", "userId", "user_id"]);
+  const url = `${ctx.endpoints.podcasts || joinApiPath(ctx.endpoints.base, "/podcasts")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.patch("/:id/proxy/podcasts/:podcastId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const podcastId = encodeURIComponent(String(req.params.podcastId || "").trim());
+  if (!podcastId) return res.status(400).json({ message: "Gecersiz podcast id." });
+  const url = joinApiPath(ctx.endpoints.base, `/podcasts/${podcastId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/podcasts/:podcastId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const podcastId = encodeURIComponent(String(req.params.podcastId || "").trim());
+  if (!podcastId) return res.status(400).json({ message: "Gecersiz podcast id." });
+  const url = joinApiPath(ctx.endpoints.base, `/podcasts/${podcastId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/episodes", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status", "podcastId"]);
+  const url = `${ctx.endpoints.episodes || joinApiPath(ctx.endpoints.base, "/episodes")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/live-sessions", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status"]);
+  const url = `${ctx.endpoints.liveSessions || joinApiPath(ctx.endpoints.base, "/live-sessions")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/templates", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "type", "browseType", "category"]);
+  const url = `${ctx.endpoints.templates || joinApiPath(ctx.endpoints.base, "/templates")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/templates", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const url = ctx.endpoints.templates || joinApiPath(ctx.endpoints.base, "/templates");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.get("/:id/proxy/templates/:templateId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const templateId = encodeURIComponent(String(req.params.templateId || "").trim());
+  if (!templateId) return res.status(400).json({ message: "Gecersiz sablon id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/templates/${templateId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.patch("/:id/proxy/templates/:templateId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const templateId = encodeURIComponent(String(req.params.templateId || "").trim());
+  if (!templateId) return res.status(400).json({ message: "Gecersiz sablon id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/templates/${templateId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/templates/:templateId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const templateId = encodeURIComponent(String(req.params.templateId || "").trim());
+  if (!templateId) return res.status(400).json({ message: "Gecersiz sablon id." });
+
+  const qs = buildProxyQuery(req.query, ["force"]);
+  const url = `${joinApiPath(ctx.endpoints.base, `/templates/${templateId}`)}${qs}`;
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/templates/:templateId/preview", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const templateId = encodeURIComponent(String(req.params.templateId || "").trim());
+  if (!templateId) return res.status(400).json({ message: "Gecersiz sablon id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/templates/${templateId}/preview`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 200 });
+});
+
+router.get("/:id/proxy/stories", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status", "level"]);
+  const url = `${ctx.endpoints.stories || joinApiPath(ctx.endpoints.base, "/stories")}${qs}`;
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { expectJson: true, timeoutMs: 30000 })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/stories", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const url = ctx.endpoints.stories || joinApiPath(ctx.endpoints.base, "/stories");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.get("/:id/proxy/stories/:storyId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const storyId = encodeURIComponent(String(req.params.storyId || "").trim());
+  if (!storyId) return res.status(400).json({ message: "Gecersiz hikaye id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/stories/${storyId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.patch("/:id/proxy/stories/:storyId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const storyId = encodeURIComponent(String(req.params.storyId || "").trim());
+  if (!storyId) return res.status(400).json({ message: "Gecersiz hikaye id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/stories/${storyId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/stories/:storyId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const storyId = encodeURIComponent(String(req.params.storyId || "").trim());
+  if (!storyId) return res.status(400).json({ message: "Gecersiz hikaye id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/stories/${storyId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/courses", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "language"]);
+  const url = `${ctx.endpoints.courses || joinApiPath(ctx.endpoints.base, "/courses")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/courses", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.courses || joinApiPath(ctx.endpoints.base, "/courses");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.get("/:id/proxy/courses/:courseId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const courseId = encodeURIComponent(String(req.params.courseId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/courses/${courseId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.patch("/:id/proxy/courses/:courseId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const courseId = encodeURIComponent(String(req.params.courseId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/courses/${courseId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/courses/:courseId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const courseId = encodeURIComponent(String(req.params.courseId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/courses/${courseId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/lessons", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "courseId"]);
+  const url = `${ctx.endpoints.lessons || joinApiPath(ctx.endpoints.base, "/lessons")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/lessons", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.lessons || joinApiPath(ctx.endpoints.base, "/lessons");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.get("/:id/proxy/lessons/:lessonId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const lessonId = encodeURIComponent(String(req.params.lessonId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/lessons/${lessonId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.patch("/:id/proxy/lessons/:lessonId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const lessonId = encodeURIComponent(String(req.params.lessonId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/lessons/${lessonId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/lessons/:lessonId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const lessonId = encodeURIComponent(String(req.params.lessonId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/lessons/${lessonId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/phrases", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "category", "language"]);
+  const url = `${ctx.endpoints.phrases || joinApiPath(ctx.endpoints.base, "/phrases")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/phrases", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.phrases || joinApiPath(ctx.endpoints.base, "/phrases");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/phrases/:phraseId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const phraseId = encodeURIComponent(String(req.params.phraseId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/phrases/${phraseId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/phrases/:phraseId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const phraseId = encodeURIComponent(String(req.params.phraseId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/phrases/${phraseId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/activities", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "lessonId"]);
+  const url = `${ctx.endpoints.activities || joinApiPath(ctx.endpoints.base, "/activities")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/activities", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.activities || joinApiPath(ctx.endpoints.base, "/activities");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/activities/:activityId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const activityId = encodeURIComponent(String(req.params.activityId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/activities/${activityId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/activities/:activityId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const activityId = encodeURIComponent(String(req.params.activityId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/activities/${activityId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/items", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "lessonId"]);
+  const url = `${ctx.endpoints.items || joinApiPath(ctx.endpoints.base, "/items")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/items", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.items || joinApiPath(ctx.endpoints.base, "/items");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/items/:itemId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const itemId = encodeURIComponent(String(req.params.itemId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/items/${itemId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/items/:itemId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const itemId = encodeURIComponent(String(req.params.itemId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/items/${itemId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/languages", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.languages || joinApiPath(ctx.endpoints.base, "/languages");
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/languages", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.languages || joinApiPath(ctx.endpoints.base, "/languages");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/languages/:languageId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const languageId = encodeURIComponent(String(req.params.languageId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/languages/${languageId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.get("/:id/proxy/sections", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "storyId"]);
+  const url = `${ctx.endpoints.sections || joinApiPath(ctx.endpoints.base, "/sections")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/sections", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.sections || joinApiPath(ctx.endpoints.base, "/sections");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/sections/:sectionId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const sectionId = encodeURIComponent(String(req.params.sectionId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/sections/${sectionId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/sections/:sectionId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const sectionId = encodeURIComponent(String(req.params.sectionId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/sections/${sectionId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/voices", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "lessonId", "language"]);
+  const url = `${ctx.endpoints.voices || joinApiPath(ctx.endpoints.base, "/voices")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/menus", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "userId", "templateId"]);
+  const url = `${ctx.endpoints.menus || joinApiPath(ctx.endpoints.base, "/menus")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/menus/:menuId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const menuId = encodeURIComponent(String(req.params.menuId || "").trim());
+  if (!menuId) return res.status(400).json({ message: "Gecersiz menu id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/menus/${menuId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/projects", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status", "userId", "templateId"]);
+  const url = `${ctx.endpoints.projects || joinApiPath(ctx.endpoints.base, "/projects")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/projects/:projectId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const projectId = encodeURIComponent(String(req.params.projectId || "").trim());
+  if (!projectId) return res.status(400).json({ message: "Gecersiz proje id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/projects/${projectId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/projects/:projectId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const projectId = encodeURIComponent(String(req.params.projectId || "").trim());
+  if (!projectId) return res.status(400).json({ message: "Gecersiz proje id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/projects/${projectId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/reviews", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "templateId"]);
+  const url = `${ctx.endpoints.reviews || joinApiPath(ctx.endpoints.base, "/reviews")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/reviews/:reviewId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const reviewId = encodeURIComponent(String(req.params.reviewId || "").trim());
+  if (!reviewId) return res.status(400).json({ message: "Gecersiz yorum id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/reviews/${reviewId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/brands", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "userId"]);
+  const url = `${ctx.endpoints.brands || joinApiPath(ctx.endpoints.base, "/brands")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/brands/:brandId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const brandId = encodeURIComponent(String(req.params.brandId || "").trim());
+  if (!brandId) return res.status(400).json({ message: "Gecersiz marka id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/brands/${brandId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/posts", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "status", "platform", "userId"]);
+  const url = `${ctx.endpoints.posts || joinApiPath(ctx.endpoints.base, "/posts")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/posts/:postId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const postId = encodeURIComponent(String(req.params.postId || "").trim());
+  if (!postId) return res.status(400).json({ message: "Gecersiz gonderi id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/posts/${postId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/documents", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "userId"]);
+  const url = `${ctx.endpoints.documents || joinApiPath(ctx.endpoints.base, "/documents")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/documents/:documentId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const documentId = encodeURIComponent(String(req.params.documentId || "").trim());
+  if (!documentId) return res.status(400).json({ message: "Gecersiz belge id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/documents/${documentId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/documents/:documentId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const documentId = encodeURIComponent(String(req.params.documentId || "").trim());
+  if (!documentId) return res.status(400).json({ message: "Gecersiz belge id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/documents/${documentId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/summaries", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "platform", "userUid", "userId"]);
+  const url = `${ctx.endpoints.summaries || joinApiPath(ctx.endpoints.base, "/summaries")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/summaries/:summaryId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const summaryId = encodeURIComponent(String(req.params.summaryId || "").trim());
+  if (!summaryId) return res.status(400).json({ message: "Gecersiz ozet id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/summaries/${summaryId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.delete("/:id/proxy/summaries/:summaryId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+
+  const summaryId = encodeURIComponent(String(req.params.summaryId || "").trim());
+  if (!summaryId) return res.status(400).json({ message: "Gecersiz ozet id." });
+
+  const url = joinApiPath(ctx.endpoints.base, `/summaries/${summaryId}`);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
 router.get("/:id/proxy/tracks", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);
   if (!ctx) return;
@@ -1310,6 +2094,72 @@ router.get("/:id/proxy/tracks/:trackId", authRequired, async (req, res) => {
 
   const url = joinApiPath(ctx.endpoints.base, `/tracks/${trackId}`);
   const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/tracks", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.tracks || joinApiPath(ctx.endpoints.base, "/tracks");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/tracks/:trackId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const trackId = encodeURIComponent(String(req.params.trackId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/tracks/${trackId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/tracks/:trackId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const trackId = encodeURIComponent(String(req.params.trackId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/tracks/${trackId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/words", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const qs = buildProxyQuery(req.query, ["page", "limit", "search", "trackId"]);
+  const url = `${ctx.endpoints.words || joinApiPath(ctx.endpoints.base, "/words")}${qs}`;
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.get("/:id/proxy/words/:wordId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const wordId = encodeURIComponent(String(req.params.wordId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/words/${wordId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+router.post("/:id/proxy/words", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = ctx.endpoints.words || joinApiPath(ctx.endpoints.base, "/words");
+  return proxyExternalWrite(req, res, ctx, { url, method: "POST", defaultCreated: 201 });
+});
+
+router.patch("/:id/proxy/words/:wordId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const wordId = encodeURIComponent(String(req.params.wordId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/words/${wordId}`);
+  return proxyExternalWrite(req, res, ctx, { url, method: "PATCH", defaultCreated: 200 });
+});
+
+router.delete("/:id/proxy/words/:wordId", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const wordId = encodeURIComponent(String(req.params.wordId || "").trim());
+  const url = joinApiPath(ctx.endpoints.base, `/words/${wordId}`);
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { method: "DELETE", expectJson: true }));
   return res.status(proxyStatusCode(result)).json(result);
 });
 

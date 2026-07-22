@@ -359,6 +359,38 @@
         window.NightflowPanel.openUserById(userId);
         return;
       }
+      if (userId && window.MenuMaPanel?.openUserById) {
+        window.MenuMaPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.SlidifyPanel?.openUserById) {
+        window.SlidifyPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.SmPlannerPanel?.openUserById) {
+        window.SmPlannerPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.FileTranslatePanel?.openUserById) {
+        window.FileTranslatePanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.VideoSummaryPanel?.openUserById) {
+        window.VideoSummaryPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.FileChatPanel?.openUserById) {
+        window.FileChatPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.HomiFitPanel?.openUserById) {
+        window.HomiFitPanel.openUserById(userId);
+        return;
+      }
+      if (userId && window.FitGymPanel?.openUserById) {
+        window.FitGymPanel.openUserById(userId);
+        return;
+      }
       const usersNav = document.querySelector('[data-view="users"]');
       usersNav?.click();
     });

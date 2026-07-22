@@ -1,3 +1,5 @@
+const { resolvePanelApiBaseUrl } = require("./panelApiUrls");
+
 function trimTrailingSlash(value) {
   return String(value).replace(/\/+$/, "");
 }
@@ -41,8 +43,11 @@ function deriveBaseFromLegacyUrl(fullUrl) {
 }
 
 function resolveApiBaseUrl(app) {
-  const direct = normalizeApiBaseUrl(app?.apiBaseUrl);
-  if (direct) return direct;
+  const resolved = resolvePanelApiBaseUrl({
+    apiBaseUrl: normalizeApiBaseUrl(app?.apiBaseUrl),
+    panelSlug: app?.panelSlug,
+  });
+  if (resolved) return resolved;
 
   return (
     deriveBaseFromLegacyUrl(app?.healthApiUrl) ||
@@ -73,10 +78,40 @@ function buildAppApiEndpoints(app) {
       chats: null,
       translations: null,
       logs: null,
+      menus: null,
+      templates: null,
+      stories: null,
+      courses: null,
+      lessons: null,
+      phrases: null,
+      activities: null,
+      items: null,
+      languages: null,
+      voices: null,
+      sections: null,
+      options: null,
+      projects: null,
+      reviews: null,
+      brands: null,
+      posts: null,
+      documents: null,
+      summaries: null,
       subscriptions: null,
       tracks: null,
+      words: null,
+      tasks: null,
+      routines: null,
+      events: null,
+      moods: null,
       artists: null,
+      gameSessions: null,
+      chipPurchases: null,
+      podcasts: null,
+      episodes: null,
+      playlists: null,
+      liveSessions: null,
       sleepSessions: null,
+      notifications: null,
       premiumUserIds: null
     };
   }
@@ -91,9 +126,38 @@ function buildAppApiEndpoints(app) {
     chats: joinApiPath(base, "/chats"),
     translations: joinApiPath(base, "/translations"),
     logs: joinApiPath(base, "/logs"),
+    menus: joinApiPath(base, "/menus"),
+    templates: joinApiPath(base, "/templates"),
+    stories: joinApiPath(base, "/stories"),
+    courses: joinApiPath(base, "/courses"),
+    lessons: joinApiPath(base, "/lessons"),
+    phrases: joinApiPath(base, "/phrases"),
+    activities: joinApiPath(base, "/activities"),
+    items: joinApiPath(base, "/items"),
+    languages: joinApiPath(base, "/languages"),
+    voices: joinApiPath(base, "/voices"),
+    sections: joinApiPath(base, "/sections"),
+    options: joinApiPath(base, "/options"),
+    projects: joinApiPath(base, "/projects"),
+    reviews: joinApiPath(base, "/reviews"),
+    brands: joinApiPath(base, "/brands"),
+    posts: joinApiPath(base, "/posts"),
+    documents: joinApiPath(base, "/documents"),
+    summaries: joinApiPath(base, "/summaries"),
     subscriptions: joinApiPath(base, "/subscriptions"),
     tracks: joinApiPath(base, "/tracks"),
+    words: joinApiPath(base, "/words"),
+    tasks: joinApiPath(base, "/tasks"),
+    routines: joinApiPath(base, "/routines"),
+    events: joinApiPath(base, "/events"),
+    moods: joinApiPath(base, "/moods"),
     artists: joinApiPath(base, "/artists"),
+    gameSessions: joinApiPath(base, "/game-sessions"),
+    chipPurchases: joinApiPath(base, "/chip-purchases"),
+    podcasts: joinApiPath(base, "/podcasts"),
+    episodes: joinApiPath(base, "/episodes"),
+    playlists: joinApiPath(base, "/playlists"),
+    liveSessions: joinApiPath(base, "/live-sessions"),
     sleepSessions: joinApiPath(base, "/sleep-sessions"),
     tutors: joinApiPath(base, "/tutors"),
     agents: joinApiPath(base, "/agents"),
@@ -101,6 +165,7 @@ function buildAppApiEndpoints(app) {
     personas: joinApiPath(base, "/personas"),
     personasOptions: joinApiPath(base, "/personas/options"),
     purchases: joinApiPath(base, "/purchases"),
+    notifications: joinApiPath(base, "/notifications"),
     workouts: joinApiPath(base, "/workouts"),
     userWorkouts: joinApiPath(base, "/user-workouts"),
     metadataCategories: joinApiPath(base, "/metadata/categories")

@@ -125,6 +125,74 @@ app.get("/apps/:id/nightflow", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-nightflow.html"));
 });
 
+app.get("/apps/:id/menuma", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-menuma.html"));
+});
+
+app.get("/apps/:id/slidify", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-slidify.html"));
+});
+
+app.get("/apps/:id/smplanner", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-smplanner.html"));
+});
+
+app.get("/apps/:id/filetranslate", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-filetranslate.html"));
+});
+
+app.get("/apps/:id/videosummary", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-videosummary.html"));
+});
+
+app.get("/apps/:id/filechat", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-filechat.html"));
+});
+
+app.get("/apps/:id/homifit", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-homifit.html"));
+});
+
+app.get("/apps/:id/fitgym", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-fitgym.html"));
+});
+
+app.get("/apps/:id/storylang", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-storylang.html"));
+});
+
+app.get("/apps/:id/lingolatravel", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-lingolatravel.html"));
+});
+
+app.get("/apps/:id/lingolakids", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-lingolakids.html"));
+});
+
+app.get("/apps/:id/storieskids", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-storieskids.html"));
+});
+
+app.get("/apps/:id/lingolajob", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-lingolajob.html"));
+});
+
+app.get("/apps/:id/dayflow", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-dayflow.html"));
+});
+
+app.get("/apps/:id/practigram", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-practigram.html"));
+});
+
+app.get("/apps/:id/podora", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-podora.html"));
+});
+
+app.get("/apps/:id/logora", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-logora.html"));
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/apps", appsRoutes);
 app.use("/api/users", usersRoutes);

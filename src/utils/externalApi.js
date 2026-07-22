@@ -1,5 +1,24 @@
+const { Agent } = require("undici");
+
 const DEFAULT_TIMEOUT_MS = 8000;
 const MULTIPART_TIMEOUT_MS = 180000;
+
+const insecureDispatcher = new Agent({
+  connect: { rejectUnauthorized: false }
+});
+
+function insecureTlsHosts() {
+  return String(process.env.PANEL_INSECURE_TLS_HOSTS || "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function shouldUseInsecureTls(parsedUrl) {
+  if (parsedUrl.protocol !== "https:") return false;
+  const host = String(parsedUrl.hostname || "").toLowerCase();
+  return insecureTlsHosts().includes(host);
+}
 
 async function requestExternalUrl(url, options = {}) {
   const { method = "GET", body, expectJson = true, timeoutMs = DEFAULT_TIMEOUT_MS, headers = {} } = options;
@@ -39,7 +58,8 @@ async function requestExternalUrl(url, options = {}) {
       redirect: "follow",
       signal: controller.signal,
       headers: requestHeaders,
-      body: requestBody
+      body: requestBody,
+      dispatcher: shouldUseInsecureTls(parsed) ? insecureDispatcher : undefined
     });
 
     const statusCode = response.status;
@@ -112,7 +132,8 @@ async function requestExternalFormData(url, options = {}) {
       redirect: "follow",
       signal: controller.signal,
       headers: requestHeaders,
-      body: formData
+      body: formData,
+      dispatcher: shouldUseInsecureTls(parsed) ? insecureDispatcher : undefined
     });
 
     const statusCode = response.status;

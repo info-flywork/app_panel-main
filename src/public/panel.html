@@ -192,6 +192,23 @@
         if (app.panelSlug === "homeworksnap") return "HomeworkSnap";
         if (app.panelSlug === "aulix") return "Aulix";
         if (app.panelSlug === "nightflow") return "NightFlow";
+        if (app.panelSlug === "menuma") return "MenuMa";
+        if (app.panelSlug === "slidify") return "Slidify";
+        if (app.panelSlug === "smplanner") return "SM Planner";
+        if (app.panelSlug === "filetranslate") return "FileTranslate";
+        if (app.panelSlug === "videosummary") return "VideoSummary";
+        if (app.panelSlug === "filechat") return "FileChat";
+        if (app.panelSlug === "homifit") return "HomiFit";
+        if (app.panelSlug === "fitgym") return "FitGym Pro";
+        if (app.panelSlug === "storylang") return "Lingola Stories";
+        if (app.panelSlug === "lingolatravel") return "Lingola Travel";
+        if (app.panelSlug === "lingolakids") return "Lingola Kids";
+        if (app.panelSlug === "storieskids") return "Lingola Stories Kids";
+        if (app.panelSlug === "lingolajob") return "Lingola Job";
+        if (app.panelSlug === "dayflow") return "DayFlow";
+        if (app.panelSlug === "practigram") return "Practigram";
+        if (app.panelSlug === "podora") return "Podora";
+        if (app.panelSlug === "logora") return "Logora";
         if (app.panelSlug) return app.panelSlug;
         return "Genel";
       }
@@ -209,6 +226,23 @@
         if (app.panelSlug === "homeworksnap") return "HomeworkSnap paneli";
         if (app.panelSlug === "aulix") return "Aulix paneli";
         if (app.panelSlug === "nightflow") return "NightFlow paneli";
+        if (app.panelSlug === "menuma") return "MenuMa paneli";
+        if (app.panelSlug === "slidify") return "Slidify paneli";
+        if (app.panelSlug === "smplanner") return "SM Planner paneli";
+        if (app.panelSlug === "filetranslate") return "FileTranslate paneli";
+        if (app.panelSlug === "videosummary") return "VideoSummary paneli";
+        if (app.panelSlug === "filechat") return "FileChat paneli";
+        if (app.panelSlug === "homifit") return "HomiFit paneli";
+        if (app.panelSlug === "fitgym") return "FitGym Pro paneli";
+        if (app.panelSlug === "storylang") return "Lingola Stories paneli";
+        if (app.panelSlug === "lingolatravel") return "Lingola Travel paneli";
+        if (app.panelSlug === "lingolakids") return "Lingola Kids paneli";
+        if (app.panelSlug === "storieskids") return "Lingola Stories Kids paneli";
+        if (app.panelSlug === "lingolajob") return "Lingola Job paneli";
+        if (app.panelSlug === "dayflow") return "DayFlow paneli";
+        if (app.panelSlug === "practigram") return "Practigram paneli";
+        if (app.panelSlug === "podora") return "Podora paneli";
+        if (app.panelSlug === "logora") return "Logora paneli";
         if (app.panelSlug) return app.panelSlug;
         return "Genel ayarlar";
       }
@@ -274,7 +308,7 @@
               <div class="app-card-icon">
                 ${
                   app.iconUrl
-                    ? `<img src="${escapeHtml(app.iconUrl)}" alt="" loading="lazy" />`
+                    ? `<img src="${escapeHtml(app.iconUrl)}" alt="" loading="lazy" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<span>${escapeHtml(appInitial(app.appName))}</span>')" />`
                     : `<span>${escapeHtml(appInitial(app.appName))}</span>`
                 }
               </div>
@@ -338,6 +372,23 @@
         if (app.panelSlug === "homeworksnap") return `/apps/${app.id}/homeworksnap`;
         if (app.panelSlug === "aulix") return `/apps/${app.id}/aulix`;
         if (app.panelSlug === "nightflow") return `/apps/${app.id}/nightflow`;
+        if (app.panelSlug === "menuma") return `/apps/${app.id}/menuma`;
+        if (app.panelSlug === "slidify") return `/apps/${app.id}/slidify`;
+        if (app.panelSlug === "smplanner") return `/apps/${app.id}/smplanner`;
+        if (app.panelSlug === "filetranslate") return `/apps/${app.id}/filetranslate`;
+        if (app.panelSlug === "videosummary") return `/apps/${app.id}/videosummary`;
+        if (app.panelSlug === "filechat") return `/apps/${app.id}/filechat`;
+        if (app.panelSlug === "homifit") return `/apps/${app.id}/homifit`;
+        if (app.panelSlug === "fitgym") return `/apps/${app.id}/fitgym`;
+        if (app.panelSlug === "storylang") return `/apps/${app.id}/storylang`;
+        if (app.panelSlug === "lingolatravel") return `/apps/${app.id}/lingolatravel`;
+        if (app.panelSlug === "lingolakids") return `/apps/${app.id}/lingolakids`;
+        if (app.panelSlug === "storieskids") return `/apps/${app.id}/storieskids`;
+        if (app.panelSlug === "lingolajob") return `/apps/${app.id}/lingolajob`;
+        if (app.panelSlug === "dayflow") return `/apps/${app.id}/dayflow`;
+        if (app.panelSlug === "practigram") return `/apps/${app.id}/practigram`;
+        if (app.panelSlug === "podora") return `/apps/${app.id}/podora`;
+        if (app.panelSlug === "logora") return `/apps/${app.id}/logora`;
         return `/apps/${app.id}/edit`;
       }
 

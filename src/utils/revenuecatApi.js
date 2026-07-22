@@ -412,6 +412,163 @@ function humanizeStoreProduct(storeId) {
     }
     return "NightFlow Pro";
   }
+  if (lower.includes("menuma")) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "MenuMa Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "MenuMa Pro (aylık)";
+    }
+    return "MenuMa Pro";
+  }
+  if (lower.includes("slidify")) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Slidify Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Slidify Pro (aylık)";
+    }
+    if (lower.includes("lifetime") || lower.includes("life")) {
+      return "Slidify Pro (ömür boyu)";
+    }
+    return "Slidify Pro";
+  }
+  if (lower.includes("smplanner") || lower.includes("sm_planner") || lower.includes("sm-planner")) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "SM Planner Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "SM Planner Pro (aylık)";
+    }
+    return "SM Planner Pro";
+  }
+  if (lower.includes("filetranslate") || lower.includes("file_translate") || lower.includes("file-translate")) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "FileTranslate Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "FileTranslate Pro (aylık)";
+    }
+    return "FileTranslate Pro";
+  }
+  if (
+    lower.includes("videosummary") ||
+    lower.includes("video_summary") ||
+    lower.includes("video-summary")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "VideoSummary Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "VideoSummary Pro (aylık)";
+    }
+    return "VideoSummary Pro";
+  }
+  if (
+    lower.includes("filechat") ||
+    lower.includes("file_chat") ||
+    lower.includes("file-chat")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "FileChat Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "FileChat Pro (aylık)";
+    }
+    return "FileChat Pro";
+  }
+  if (
+    lower.includes("homifit") ||
+    lower.includes("home_fit") ||
+    lower.includes("home-fit")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "HomiFit Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "HomiFit Pro (aylık)";
+    }
+    return "HomiFit Pro";
+  }
+  if (
+    lower.includes("fitgym") ||
+    lower.includes("fit_gym") ||
+    lower.includes("fit-gym")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "FitGym Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "FitGym Pro (aylık)";
+    }
+    return "FitGym Pro";
+  }
+  if (
+    lower.includes("storylang") ||
+    lower.includes("lingolastories") ||
+    lower.includes("lingola_stories") ||
+    lower.includes("lingola-stories")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Stories (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Stories (aylık)";
+    }
+    return "Lingola Stories";
+  }
+  if (
+    lower.includes("lingolatravel") ||
+    lower.includes("lingola_travel") ||
+    lower.includes("lingola-travel")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Travel (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Travel (aylık)";
+    }
+    return "Lingola Travel";
+  }
+  if (
+    lower.includes("lingolakids") ||
+    lower.includes("lingola_kids") ||
+    lower.includes("lingola-kids")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Kids (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Kids (aylık)";
+    }
+    return "Lingola Kids";
+  }
+  if (
+    lower.includes("storieskids") ||
+    lower.includes("stories_kids") ||
+    lower.includes("lingolastorieskids")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Stories Kids (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Stories Kids (aylık)";
+    }
+    return "Lingola Stories Kids";
+  }
+  if (
+    lower.includes("lingolajob") ||
+    lower.includes("lingola_job") ||
+    lower.includes("lingolajobapp")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Job (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Job (aylık)";
+    }
+    return "Lingola Job";
+  }
   if (lower.includes("yogiface") || lower.includes("yogify")) {
     if (lower.includes("yearly") || lower.includes("year") || lower.includes("yillik")) {
       return "Yogiface Pro (yıllık)";
