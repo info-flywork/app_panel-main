@@ -88,6 +88,10 @@ function resolvePanelApiKey(app) {
     return env.momfitPanelApiKey;
   }
 
+  if (app?.panelSlug === "signivo" && env.signivoPanelApiKey) {
+    return env.signivoPanelApiKey;
+  }
+
   if (app?.panelSlug === "storylang" && env.storylangPanelApiKey) {
     return env.storylangPanelApiKey;
   }
@@ -151,6 +155,7 @@ function buildPanelHeaders(app) {
     app?.panelSlug === "homifit" ||
     app?.panelSlug === "fitgym" ||
     app?.panelSlug === "momfit" ||
+    app?.panelSlug === "signivo" ||
     app?.panelSlug === "storylang" ||
     app?.panelSlug === "lingolatravel" ||
     app?.panelSlug === "lingolakids" ||

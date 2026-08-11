@@ -161,6 +161,10 @@ app.get("/apps/:id/momfit", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-momfit.html"));
 });
 
+app.get("/apps/:id/signivo", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-signivo.html"));
+});
+
 app.get("/apps/:id/storylang", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-storylang.html"));
 });

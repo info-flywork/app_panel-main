@@ -517,6 +517,18 @@ function humanizeStoreProduct(storeId) {
     return "MomFit Pro";
   }
   if (
+    lower.includes("signivo") ||
+    lower.includes("esign")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Signivo Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Signivo Pro (aylık)";
+    }
+    return "Signivo Pro";
+  }
+  if (
     lower.includes("storylang") ||
     lower.includes("lingolastories") ||
     lower.includes("lingola_stories") ||

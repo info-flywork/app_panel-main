@@ -448,6 +448,20 @@ body.theme-momfit.shell-body {
     var(--bg);
 }
 
+body.theme-signivo {
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.12);
+  --accent-glow: rgba(29, 78, 216, 0.25);
+}
+
+body.theme-signivo.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(29, 78, 216, 0.14), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(96, 165, 250, 0.1), transparent),
+    var(--bg);
+}
+
 body.theme-storylang {
   --accent: #7c3aed;
   --accent-hover: #6d28d9;

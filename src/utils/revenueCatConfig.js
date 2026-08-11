@@ -74,6 +74,9 @@ function resolveRevenueCatProjectId(app) {
   if (slug === "momfit" && env.momfitRevenuecatProjectId) {
     return env.momfitRevenuecatProjectId;
   }
+  if (slug === "signivo" && env.signivoRevenuecatProjectId) {
+    return env.signivoRevenuecatProjectId;
+  }
   if (slug === "storylang" && env.storylangRevenuecatProjectId) {
     return env.storylangRevenuecatProjectId;
   }
@@ -169,6 +172,9 @@ function resolveRevenueCatApiKey(app) {
   }
   if (slug === "momfit" && env.momfitRevenuecatApiKey) {
     return env.momfitRevenuecatApiKey;
+  }
+  if (slug === "signivo" && env.signivoRevenuecatApiKey) {
+    return env.signivoRevenuecatApiKey;
   }
   if (slug === "storylang" && env.storylangRevenuecatApiKey) {
     return env.storylangRevenuecatApiKey;
