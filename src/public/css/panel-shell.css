@@ -462,6 +462,20 @@ body.theme-signivo.shell-body {
     var(--bg);
 }
 
+body.theme-lingolawords {
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: rgba(13, 148, 136, 0.12);
+  --accent-glow: rgba(13, 148, 136, 0.25);
+}
+
+body.theme-lingolawords.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(13, 148, 136, 0.14), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(45, 212, 191, 0.1), transparent),
+    var(--bg);
+}
+
 body.theme-storylang {
   --accent: #7c3aed;
   --accent-hover: #6d28d9;

@@ -77,6 +77,9 @@ function resolveRevenueCatProjectId(app) {
   if (slug === "signivo" && env.signivoRevenuecatProjectId) {
     return env.signivoRevenuecatProjectId;
   }
+  if (slug === "lingolawords" && env.lingolawordsRevenuecatProjectId) {
+    return env.lingolawordsRevenuecatProjectId;
+  }
   if (slug === "storylang" && env.storylangRevenuecatProjectId) {
     return env.storylangRevenuecatProjectId;
   }
@@ -175,6 +178,9 @@ function resolveRevenueCatApiKey(app) {
   }
   if (slug === "signivo" && env.signivoRevenuecatApiKey) {
     return env.signivoRevenuecatApiKey;
+  }
+  if (slug === "lingolawords" && env.lingolawordsRevenuecatApiKey) {
+    return env.lingolawordsRevenuecatApiKey;
   }
   if (slug === "storylang" && env.storylangRevenuecatApiKey) {
     return env.storylangRevenuecatApiKey;

@@ -165,6 +165,10 @@ app.get("/apps/:id/signivo", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-signivo.html"));
 });
 
+app.get("/apps/:id/lingolawords", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-lingolawords.html"));
+});
+
 app.get("/apps/:id/storylang", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-storylang.html"));
 });

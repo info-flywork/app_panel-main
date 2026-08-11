@@ -92,6 +92,10 @@ function resolvePanelApiKey(app) {
     return env.signivoPanelApiKey;
   }
 
+  if (app?.panelSlug === "lingolawords" && env.lingolawordsPanelApiKey) {
+    return env.lingolawordsPanelApiKey;
+  }
+
   if (app?.panelSlug === "storylang" && env.storylangPanelApiKey) {
     return env.storylangPanelApiKey;
   }
@@ -156,6 +160,7 @@ function buildPanelHeaders(app) {
     app?.panelSlug === "fitgym" ||
     app?.panelSlug === "momfit" ||
     app?.panelSlug === "signivo" ||
+    app?.panelSlug === "lingolawords" ||
     app?.panelSlug === "storylang" ||
     app?.panelSlug === "lingolatravel" ||
     app?.panelSlug === "lingolakids" ||

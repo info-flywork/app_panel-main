@@ -529,6 +529,22 @@ function humanizeStoreProduct(storeId) {
     return "Signivo Pro";
   }
   if (
+    lower.includes("lingolawords") ||
+    lower.includes("lingola_words") ||
+    lower.includes("lingola-words") ||
+    lower.includes("lingoladailywords") ||
+    lower.includes("dailywords") ||
+    lower.includes("daily_words")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "Lingola Words (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "Lingola Words (aylık)";
+    }
+    return "Lingola Words";
+  }
+  if (
     lower.includes("storylang") ||
     lower.includes("lingolastories") ||
     lower.includes("lingola_stories") ||
