@@ -504,6 +504,19 @@ function humanizeStoreProduct(storeId) {
     return "FitGym Pro";
   }
   if (
+    lower.includes("momfit") ||
+    lower.includes("mom_fit") ||
+    lower.includes("mom-fit")
+  ) {
+    if (lower.includes("yearly") || lower.includes("year") || lower.includes("annual")) {
+      return "MomFit Pro (yıllık)";
+    }
+    if (lower.includes("monthly") || lower.includes("month")) {
+      return "MomFit Pro (aylık)";
+    }
+    return "MomFit Pro";
+  }
+  if (
     lower.includes("storylang") ||
     lower.includes("lingolastories") ||
     lower.includes("lingola_stories") ||

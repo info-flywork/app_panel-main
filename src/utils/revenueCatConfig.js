@@ -71,6 +71,9 @@ function resolveRevenueCatProjectId(app) {
   if (slug === "fitgym" && env.fitgymRevenuecatProjectId) {
     return env.fitgymRevenuecatProjectId;
   }
+  if (slug === "momfit" && env.momfitRevenuecatProjectId) {
+    return env.momfitRevenuecatProjectId;
+  }
   if (slug === "storylang" && env.storylangRevenuecatProjectId) {
     return env.storylangRevenuecatProjectId;
   }
@@ -163,6 +166,9 @@ function resolveRevenueCatApiKey(app) {
   }
   if (slug === "fitgym" && env.fitgymRevenuecatApiKey) {
     return env.fitgymRevenuecatApiKey;
+  }
+  if (slug === "momfit" && env.momfitRevenuecatApiKey) {
+    return env.momfitRevenuecatApiKey;
   }
   if (slug === "storylang" && env.storylangRevenuecatApiKey) {
     return env.storylangRevenuecatApiKey;

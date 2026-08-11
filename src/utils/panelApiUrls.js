@@ -12,6 +12,7 @@ const PRODUCTION_PANEL_API_URLS = {
   filechat: "https://filechat.fly-work.com/panel/v1",
   homifit: "https://homifit.fly-work.com/panel/v1",
   fitgym: "https://fitgym.fly-work.com/panel/v1",
+  momfit: "https://momfit.fly-work.com/panel",
   storylang: "https://lingolastories.fly-work.com/panel/v1",
   lingolatravel: "https://lingolatravel.fly-work.com/panel/v1",
   lingolakids: "https://lingolakids.fly-work.com/panel/v1",

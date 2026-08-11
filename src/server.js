@@ -157,6 +157,10 @@ app.get("/apps/:id/fitgym", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-fitgym.html"));
 });
 
+app.get("/apps/:id/momfit", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-momfit.html"));
+});
+
 app.get("/apps/:id/storylang", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-storylang.html"));
 });
