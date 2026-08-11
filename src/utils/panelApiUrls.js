@@ -46,6 +46,7 @@ function getProductionPanelApiUrl(panelSlug) {
 const STALE_PANEL_HOSTS_BY_SLUG = {
   fitgym: ["fitness.duyari.com.tr"],
   sixpack30: ["api.sixpack30.com"],
+  signivo: ["signivo-v2.fly-work.com"],
 };
 
 function isStalePanelApiUrl(storedUrl, panelSlug) {
