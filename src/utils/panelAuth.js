@@ -127,6 +127,9 @@ function resolvePanelApiKey(app) {
   if (app?.panelSlug === "logora" && env.logoraPanelApiKey) {
     return env.logoraPanelApiKey;
   }
+  if (app?.panelSlug === "pdfology" && env.pdfologyPanelApiKey) {
+    return env.pdfologyPanelApiKey;
+  }
 
   return null;
 }
@@ -169,7 +172,8 @@ function buildPanelHeaders(app) {
     app?.panelSlug === "dayflow" ||
     app?.panelSlug === "practigram" ||
     app?.panelSlug === "podora" ||
-    app?.panelSlug === "logora"
+    app?.panelSlug === "logora" ||
+    app?.panelSlug === "pdfology"
   ) {
     headers.Authorization = `Bearer ${key}`;
   }

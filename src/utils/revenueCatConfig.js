@@ -107,6 +107,9 @@ function resolveRevenueCatProjectId(app) {
   if (slug === "logora" && env.logoraRevenuecatProjectId) {
     return env.logoraRevenuecatProjectId;
   }
+  if (slug === "pdfology" && env.pdfologyRevenuecatProjectId) {
+    return env.pdfologyRevenuecatProjectId;
+  }
 
   return null;
 }
@@ -208,6 +211,9 @@ function resolveRevenueCatApiKey(app) {
   }
   if (slug === "logora" && env.logoraRevenuecatApiKey) {
     return env.logoraRevenuecatApiKey;
+  }
+  if (slug === "pdfology" && env.pdfologyRevenuecatApiKey) {
+    return env.pdfologyRevenuecatApiKey;
   }
 
   const key = env.revenuecatApiKey?.trim();

@@ -56,6 +56,7 @@ const env = {
   practigramPanelApiKey: process.env.PRACTIGRAM_PANEL_API_KEY || "",
   podoraPanelApiKey: process.env.PODORA_PANEL_API_KEY || "",
   logoraPanelApiKey: process.env.LOGORA_PANEL_API_KEY || "",
+  pdfologyPanelApiKey: process.env.PDFOLOGY_PANEL_API_KEY || "",
   /** RevenueCat REST API v2 — app bazli key, yoksa global key fallback */
   friendifyRevenuecatApiKey: process.env.FRIENDIFY_REVENUECAT_API_KEY || "",
   mindcoachRevenuecatApiKey: process.env.MINDCOACH_REVENUECAT_API_KEY || "",
@@ -89,6 +90,7 @@ const env = {
   practigramRevenuecatApiKey: process.env.PRACTIGRAM_REVENUECAT_API_KEY || "",
   podoraRevenuecatApiKey: process.env.PODORA_REVENUECAT_API_KEY || "",
   logoraRevenuecatApiKey: process.env.LOGORA_REVENUECAT_API_KEY || "",
+  pdfologyRevenuecatApiKey: process.env.PDFOLOGY_REVENUECAT_API_KEY || "",
   revenuecatApiKey: process.env.REVENUECAT_API_KEY || "",
   revenuecatDefaultCurrency: process.env.REVENUECAT_CURRENCY || "USD",
   friendifyRevenuecatProjectId: process.env.FRIENDIFY_REVENUECAT_PROJECT_ID || "",
@@ -123,6 +125,7 @@ const env = {
   practigramRevenuecatProjectId: process.env.PRACTIGRAM_REVENUECAT_PROJECT_ID || "",
   podoraRevenuecatProjectId: process.env.PODORA_REVENUECAT_PROJECT_ID || "",
   logoraRevenuecatProjectId: process.env.LOGORA_REVENUECAT_PROJECT_ID || "",
+  pdfologyRevenuecatProjectId: process.env.PDFOLOGY_REVENUECAT_PROJECT_ID || "",
   /** true iken RC istekleri ve satın alım feed detayli loglanir */
   revenuecatDebug:
     process.env.REVENUECAT_DEBUG === "true" || process.env.REVENUECAT_DEBUG === "1",

@@ -205,6 +205,10 @@ app.get("/apps/:id/logora", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-logora.html"));
 });
 
+app.get("/apps/:id/pdfology", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-pdfology.html"));
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/apps", appsRoutes);
 app.use("/api/users", usersRoutes);

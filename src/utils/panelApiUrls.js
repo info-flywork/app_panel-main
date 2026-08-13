@@ -24,6 +24,7 @@ const PRODUCTION_PANEL_API_URLS = {
   practigram: "https://practigram.fly-work.com/panel/v1",
   podora: "https://podora.fly-work.com/panel/v1",
   logora: "https://logora.fly-work.com/panel/v1",
+  pdfology: "https://pdfology.fly-work.com/panel/v1",
   sixpack30: "https://sixpack30.fly-work.com/panel",
 };
 

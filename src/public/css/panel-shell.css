@@ -399,10 +399,24 @@ body.theme-filechat {
   --accent-glow: rgba(8, 145, 178, 0.25);
 }
 
+body.theme-pdfology {
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: rgba(194, 65, 12, 0.12);
+  --accent-glow: rgba(194, 65, 12, 0.25);
+}
+
 body.theme-filechat.shell-body {
   background:
     radial-gradient(ellipse 70% 50% at 0% -10%, rgba(8, 145, 178, 0.14), transparent),
     radial-gradient(ellipse 50% 40% at 100% 0%, rgba(34, 211, 238, 0.1), transparent),
+    var(--bg);
+}
+
+body.theme-pdfology.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(194, 65, 12, 0.14), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(251, 146, 60, 0.1), transparent),
     var(--bg);
 }
 
@@ -1540,6 +1554,12 @@ body.theme-sixpack30.shell-body {
   --card-accent: #0891b2;
   --card-accent-soft: rgba(8, 145, 178, 0.12);
   --card-accent-glow: rgba(8, 145, 178, 0.2);
+}
+
+.app-card[data-theme="pdfology"] {
+  --card-accent: #c2410c;
+  --card-accent-soft: rgba(194, 65, 12, 0.12);
+  --card-accent-glow: rgba(194, 65, 12, 0.2);
 }
 
 .app-card[data-theme="homifit"] {
