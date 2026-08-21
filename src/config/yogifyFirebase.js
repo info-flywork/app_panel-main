@@ -4,10 +4,9 @@ const admin = require("firebase-admin");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 
+const PROJECT_ROOT = path.join(__dirname, "..", "..");
 const DEFAULT_CREDENTIAL_PATH = path.join(
-  __dirname,
-  "..",
-  "..",
+  PROJECT_ROOT,
   "secrets",
   "yogify-service-account.json"
 );
@@ -16,8 +15,17 @@ let yogifyApp = null;
 
 function resolveCredentialPath() {
   const fromEnv = String(process.env.YOGIFY_FIREBASE_CREDENTIALS || "").trim();
-  if (fromEnv) return path.isAbsolute(fromEnv) ? fromEnv : path.resolve(process.cwd(), fromEnv);
-  return DEFAULT_CREDENTIAL_PATH;
+  if (!fromEnv) return DEFAULT_CREDENTIAL_PATH;
+  if (path.isAbsolute(fromEnv)) return fromEnv;
+
+  // PM2 cwd çoğu zaman proje kökü değil; relative path'i proje köküne göre çöz.
+  const fromProjectRoot = path.resolve(PROJECT_ROOT, fromEnv);
+  if (fs.existsSync(fromProjectRoot)) return fromProjectRoot;
+
+  const fromCwd = path.resolve(process.cwd(), fromEnv);
+  if (fs.existsSync(fromCwd)) return fromCwd;
+
+  return fromProjectRoot;
 }
 
 function getYogifyFirebase() {
@@ -33,7 +41,7 @@ function getYogifyFirebase() {
   const credentialPath = resolveCredentialPath();
   if (!fs.existsSync(credentialPath)) {
     const error = new Error(
-      `Yogify Firebase service account bulunamadi: ${credentialPath}`
+      `Yogify Firebase service account bulunamadi: ${credentialPath} (cwd=${process.cwd()})`
     );
     error.code = "YOGIFY_FIREBASE_MISSING";
     throw error;

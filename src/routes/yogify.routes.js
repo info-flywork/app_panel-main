@@ -35,9 +35,12 @@ async function loadYogifyApp(req, res) {
   }
 
   if (!isYogifyFirebaseConfigured()) {
+    const { resolveCredentialPath } = require("../config/yogifyFirebase");
     res.status(503).json({
       message:
-        "Yogify Firebase service account eksik. secrets/yogify-service-account.json dosyasini ekleyin."
+        "Yogify Firebase service account eksik. secrets/yogify-service-account.json dosyasini ekleyin.",
+      lookedAt: resolveCredentialPath(),
+      cwd: process.cwd()
     });
     return null;
   }
