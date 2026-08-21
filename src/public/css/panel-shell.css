@@ -224,6 +224,20 @@ body.theme-yogiface.shell-body {
     var(--bg);
 }
 
+body.theme-yogify {
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+  --accent-glow: rgba(5, 150, 105, 0.25);
+}
+
+body.theme-yogify.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(5, 150, 105, 0.12), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(16, 185, 129, 0.08), transparent),
+    var(--bg);
+}
+
 body.theme-lingolabuddy {
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
@@ -1496,6 +1510,12 @@ body.theme-sixpack30.shell-body {
   --card-accent-glow: rgba(192, 38, 211, 0.2);
 }
 
+.app-card[data-theme="yogify"] {
+  --card-accent: #059669;
+  --card-accent-soft: rgba(5, 150, 105, 0.12);
+  --card-accent-glow: rgba(5, 150, 105, 0.2);
+}
+
 .app-card[data-theme="lingolabuddy"] {
   --card-accent: #2563eb;
   --card-accent-soft: rgba(37, 99, 235, 0.12);
@@ -2013,6 +2033,26 @@ dialog.shell-dialog::backdrop {
 
 .toast.hidden {
   display: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  max-height: calc(100vh - 48px);
+  overflow: auto;
 }
 
 .breadcrumb {

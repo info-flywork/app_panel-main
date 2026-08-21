@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const { testDbConnection } = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const appsRoutes = require("./routes/apps.routes");
+const yogifyRoutes = require("./routes/yogify.routes");
 const usersRoutes = require("./routes/users.routes");
 const { authRequired, pageRoleGuard, ROLES } = require("./middlewares/auth");
 const env = require("./config/env");
@@ -103,6 +104,10 @@ app.get("/apps/:id/breathpath", authRequired, (_, res) => {
 
 app.get("/apps/:id/yogiface", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-yogiface.html"));
+});
+
+app.get("/apps/:id/yogify", authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-yogify.html"));
 });
 
 app.get("/apps/:id/lingolabuddy", authRequired, (_, res) => {
@@ -210,6 +215,7 @@ app.get("/apps/:id/pdfology", authRequired, (_, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/apps/:id/yogify", yogifyRoutes);
 app.use("/api/apps", appsRoutes);
 app.use("/api/users", usersRoutes);
 

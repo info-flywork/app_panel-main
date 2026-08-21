@@ -141,7 +141,9 @@ const env = {
     pass: process.env.SMTP_PASS || "",
     from: process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@app-panel.local",
     fromName: process.env.SMTP_FROM_NAME || "App Panel"
-  }
+  },
+  yogifyFirebaseCredentials: process.env.YOGIFY_FIREBASE_CREDENTIALS || "",
+  yogifyFirebaseStorageBucket: process.env.YOGIFY_FIREBASE_STORAGE_BUCKET || ""
 };
 
 module.exports = env;

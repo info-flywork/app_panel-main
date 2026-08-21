@@ -3,6 +3,7 @@ node_modules
 npm-debug.log*
 logs/
 *.log
+secrets/
 
 # Nested app/backend checkouts — not part of app_panel
 live_lingola/
