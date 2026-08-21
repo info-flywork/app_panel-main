@@ -2055,6 +2055,86 @@ dialog.shell-dialog::backdrop {
   overflow: auto;
 }
 
+.yogify-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f1f5f9;
+  display: block;
+}
+
+.yogify-thumb--empty,
+.yogify-video-empty {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 6px;
+}
+
+.yogify-video {
+  width: 180px;
+  max-width: 100%;
+  height: 102px;
+  border-radius: 12px;
+  background: #0f172a;
+  display: block;
+}
+
+.yogify-media-preview {
+  margin-top: 10px;
+}
+
+.yogify-media-preview .yogify-thumb,
+.yogify-media-preview .yogify-video {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  min-height: 120px;
+}
+
+.yogify-detail-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.yogify-detail-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  font-size: 14px;
+}
+
+.yogify-detail-label {
+  color: #64748b;
+}
+
+.yogify-detail-value {
+  color: #0f172a;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+@media (max-width: 720px) {
+  .yogify-detail-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .yogify-video {
+    width: 140px;
+    height: 80px;
+  }
+}
+
 .breadcrumb {
   display: flex;
   align-items: center;

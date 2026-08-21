@@ -13,7 +13,7 @@
           <div class="sidebar-logo">YG</div>
           <div>
             <strong id="sidebarAppName">Yogify</strong>
-            <span>Firebase paneli</span>
+            <span>Yönetim paneli</span>
           </div>
         </div>
         <a href="/panel" class="nav-link">
@@ -77,7 +77,7 @@
               <div class="card-header">
                 <div>
                   <h2>Son kullanıcılar</h2>
-                  <p>Firestore `users` koleksiyonundan</p>
+                  <p>En son kayıt olanlar</p>
                 </div>
               </div>
               <div class="table-wrap">
@@ -105,7 +105,7 @@
               <div class="card-header" style="align-items: flex-start; gap: 12px">
                 <div>
                   <h2>Yoga kategorileri</h2>
-                  <p>`yoga_categories` koleksiyonu</p>
+                  <p>Uygulamadaki kategori listesi</p>
                 </div>
                 <button type="button" class="btn btn-primary" id="newCategoryBtn" data-manager-only>
                   + Kategori
@@ -116,15 +116,14 @@
                   <thead>
                     <tr>
                       <th>Sıra</th>
-                      <th>Ad</th>
                       <th>Görsel</th>
-                      <th>ID</th>
+                      <th>Kategori</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody id="categoriesBody">
                     <tr>
-                      <td colspan="5">Yükleniyor...</td>
+                      <td colspan="4">Yükleniyor...</td>
                     </tr>
                   </tbody>
                 </table>
@@ -148,7 +147,7 @@
               <div class="card-header">
                 <div>
                   <h2>Videolar</h2>
-                  <p>Seçili kategorinin `videos` alt koleksiyonu</p>
+                  <p>Seçili kategorideki egzersiz videoları</p>
                 </div>
               </div>
               <div class="table-wrap">
@@ -156,15 +155,16 @@
                   <thead>
                     <tr>
                       <th>Sıra</th>
+                      <th>Kapak</th>
                       <th>Başlık</th>
                       <th>Süre</th>
-                      <th>Video URL</th>
+                      <th>Video</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody id="videosBody">
                     <tr>
-                      <td colspan="5">Kategori seçin</td>
+                      <td colspan="6">Kategori seçin</td>
                     </tr>
                   </tbody>
                 </table>
@@ -179,7 +179,7 @@
                   id="userSearchInput"
                   class="input input-search input-compact"
                   type="search"
-                  placeholder="Ad, e-posta veya uid ara..."
+                  placeholder="Ad veya e-posta ara..."
                 />
                 <button type="button" class="btn btn-sm btn-ghost" id="userClearFilterBtn">
                   Filtreyi temizle
@@ -193,7 +193,7 @@
                     <tr>
                       <th>Kullanıcı</th>
                       <th>Hedef</th>
-                      <th>Onboarding</th>
+                      <th>Kurulum</th>
                       <th>Bildirim</th>
                       <th></th>
                     </tr>
@@ -220,7 +220,7 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-ghost" id="closeUserDetailBtn">Kapat</button>
               </div>
-              <pre id="userDetailPre" style="white-space: pre-wrap; font-size: 12px; margin: 0"></pre>
+              <div id="userDetailBody" class="yogify-detail-grid"></div>
             </section>
           </div>
         </main>
@@ -237,8 +237,9 @@
             <input class="input" id="categoryName" required />
           </div>
           <div class="field full">
-            <label for="categoryImagePath">Görsel yolu / URL</label>
-            <input class="input" id="categoryImagePath" placeholder="assets/images/home1.png" />
+            <label for="categoryImagePath">Görsel adresi</label>
+            <input class="input" id="categoryImagePath" placeholder="https://... veya assets/..." />
+            <div class="yogify-media-preview" id="categoryImagePreview"></div>
           </div>
           <div class="field">
             <label for="categoryOrder">Sıra</label>
@@ -266,12 +267,14 @@
             <textarea class="input" id="videoDescription" rows="3"></textarea>
           </div>
           <div class="field full">
-            <label for="videoUrl">Video URL</label>
+            <label for="videoUrl">Video adresi</label>
             <input class="input" id="videoUrl" type="url" placeholder="https://..." />
+            <div class="yogify-media-preview" id="videoUrlPreview"></div>
           </div>
           <div class="field full">
             <label for="videoImagePath">Kapak görseli</label>
-            <input class="input" id="videoImagePath" placeholder="assets/images/home1.png" />
+            <input class="input" id="videoImagePath" placeholder="https://... veya assets/..." />
+            <div class="yogify-media-preview" id="videoImagePreview"></div>
           </div>
           <div class="field">
             <label for="videoDuration">Süre</label>

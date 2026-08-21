@@ -6,6 +6,53 @@
     return;
   }
 
+  const CATEGORY_LABELS = {
+    chair_yoga: "Sandalye Yogası",
+    lose_weight: "Kilo Verme",
+    classic_yoga: "Klasik Yoga",
+    back_pain_relief: "Bel Ağrısı Rahatlatma",
+    pilates: "Pilates",
+    meditation: "Meditasyon",
+    flexibility: "Esneklik",
+    build_strength: "Güçlenme",
+    relieve_stress: "Stres Azaltma",
+    body_posture: "Duruş Düzeltme"
+  };
+
+  const CATEGORY_NAME_TR = {
+    "chair yoga": "Sandalye Yogası",
+    "lose weight": "Kilo Verme",
+    "classic yoga": "Klasik Yoga",
+    "back pain relief": "Bel Ağrısı Rahatlatma",
+    pilates: "Pilates",
+    meditasyon: "Meditasyon",
+    meditation: "Meditasyon",
+    flexibility: "Esneklik",
+    "build strength": "Güçlenme",
+    "relieve stress": "Stres Azaltma",
+    "body posture": "Duruş Düzeltme"
+  };
+
+  const GOAL_LABELS = {
+    none: "Belirtilmemiş",
+    weight_loss: "Kilo Verme",
+    toning: "Sıkılaşma & Toparlanma",
+    relaxation: "Rahatlamak & Yenilenmek",
+    learn_yoga: "Yoga Becerilerini Öğrenme"
+  };
+
+  const PLAN_LABELS = {
+    male: "Erkek planı",
+    female: "Kadın planı"
+  };
+
+  const NOTIFICATION_LABELS = {
+    every2Hours: "2 saatte bir",
+    every4Hours: "4 saatte bir",
+    every8Hours: "8 saatte bir",
+    every24Hours: "24 saatte bir"
+  };
+
   let currentView = "overview";
   let canManage = false;
   let categoriesCache = [];
@@ -78,6 +125,80 @@
     });
   }
 
+  function isHttpUrl(value) {
+    return /^https?:\/\//i.test(String(value || "").trim());
+  }
+
+  function labelFromMap(map, value, fallback = "—") {
+    if (value == null || value === "") return fallback;
+    const key = String(value).trim();
+    return map[key] || map[key.toLowerCase()] || key;
+  }
+
+  function categoryLabel(category) {
+    if (!category) return "—";
+    if (CATEGORY_LABELS[category.id]) return CATEGORY_LABELS[category.id];
+    const byName = CATEGORY_NAME_TR[String(category.name || "").trim().toLowerCase()];
+    if (byName) return byName;
+    return category.name || category.id || "—";
+  }
+
+  function humanTitle(title) {
+    const raw = String(title || "").trim();
+    if (!raw) return "—";
+    const paren = raw.match(/\(([^)]+)\)\s*$/);
+    if (paren?.[1]) return paren[1].trim();
+    return raw;
+  }
+
+  function goalLabel(user) {
+    const goal = user?.main_goal;
+    if (goal && goal !== "none") return labelFromMap(GOAL_LABELS, goal);
+    if (user?.plan_type) return labelFromMap(PLAN_LABELS, user.plan_type);
+    return "Belirtilmemiş";
+  }
+
+  function notificationLabel(user) {
+    if (user?.notifications_enabled === false) return "Kapalı";
+    if (user?.notification_frequency) {
+      return labelFromMap(NOTIFICATION_LABELS, user.notification_frequency);
+    }
+    return user?.notifications_enabled ? "Açık" : "Kapalı";
+  }
+
+  function renderImageThumb(src, alt = "") {
+    if (!isHttpUrl(src)) {
+      return `<div class="yogify-thumb yogify-thumb--empty">Görsel yok</div>`;
+    }
+    return `<img class="yogify-thumb" src="${escapeHtml(src)}" alt="${escapeHtml(
+      alt
+    )}" loading="lazy" referrerpolicy="no-referrer" />`;
+  }
+
+  function renderVideoPreview(src) {
+    if (!isHttpUrl(src)) {
+      return `<div class="yogify-video-empty">Video yok</div>`;
+    }
+    return `<video class="yogify-video" src="${escapeHtml(
+      src
+    )}" controls preload="metadata" playsinline></video>`;
+  }
+
+  function updateDialogPreviews() {
+    const catPreview = $("categoryImagePreview");
+    if (catPreview) {
+      catPreview.innerHTML = renderImageThumb($("categoryImagePath")?.value, "Kategori görseli");
+    }
+    const coverPreview = $("videoImagePreview");
+    if (coverPreview) {
+      coverPreview.innerHTML = renderImageThumb($("videoImagePath")?.value, "Kapak");
+    }
+    const videoPreview = $("videoUrlPreview");
+    if (videoPreview) {
+      videoPreview.innerHTML = renderVideoPreview($("videoUrl")?.value);
+    }
+  }
+
   function api(path, options = {}) {
     return fetch(`/api/apps/${appId}/yogify${path}`, {
       headers: { "Content-Type": "application/json", ...(options.headers || {}) },
@@ -132,18 +253,18 @@
       if (iconImg) iconImg.hidden = true;
     }
 
-    $("apiInfo").textContent = "Firebase · yogify-2e76f";
+    $("apiInfo").textContent = "Veriler Firebase üzerinden yönetiliyor";
     return app;
   }
 
   async function loadHealth() {
     const result = await api("/health");
     if (result.ok) {
-      setHealthBadge(true, `Firebase · ${result.data.projectId || "bağlı"}`);
-      $("apiInfo").textContent = `Firebase · ${result.data.projectId || "yogify-2e76f"}`;
+      setHealthBadge(true, "Bağlı");
+      $("apiInfo").textContent = "Veriler Firebase üzerinden yönetiliyor";
     } else {
-      setHealthBadge(false, "Firebase erişilemiyor");
-      $("apiInfo").textContent = result.data?.message || "Service account / Firestore hatası";
+      setHealthBadge(false, "Bağlantı yok");
+      $("apiInfo").textContent = result.data?.message || "Firebase bağlantısı kurulamadı";
     }
   }
 
@@ -174,9 +295,9 @@
     $("recentUsersBody").innerHTML = recent
       .map(
         (u) => `<tr>
-        <td>${escapeHtml(u.full_name || "—")}</td>
+        <td>${escapeHtml(u.full_name || "İsimsiz")}</td>
         <td>${escapeHtml(u.email || "—")}</td>
-        <td>${escapeHtml(u.main_goal || u.plan_type || "—")}</td>
+        <td>${escapeHtml(goalLabel(u))}</td>
         <td>${escapeHtml(formatDateTime(u.createdAt))}</td>
       </tr>`
       )
@@ -186,9 +307,10 @@
   function openCategoryDialog(category) {
     $("categoryDialogTitle").textContent = category ? "Kategori düzenle" : "Yeni kategori";
     $("categoryId").value = category?.id || "";
-    $("categoryName").value = category?.name || "";
-    $("categoryImagePath").value = category?.imagePath || "assets/images/home1.png";
+    $("categoryName").value = category ? categoryLabel(category) : "";
+    $("categoryImagePath").value = category?.imagePath || "";
     $("categoryOrder").value = category?.order ?? 0;
+    updateDialogPreviews();
     $("categoryDialog").hidden = false;
     $("categoryDialog").classList.remove("hidden");
   }
@@ -204,9 +326,10 @@
     $("videoTitle").value = video?.title || "";
     $("videoDescription").value = video?.description || "";
     $("videoUrl").value = video?.video_url || video?.videoUrl || "";
-    $("videoImagePath").value = video?.imagePath || "assets/images/home1.png";
+    $("videoImagePath").value = video?.imagePath || "";
     $("videoDuration").value = video?.duration || "00:00";
     $("videoOrder").value = video?.order ?? 0;
+    updateDialogPreviews();
     $("videoDialog").hidden = false;
     $("videoDialog").classList.remove("hidden");
   }
@@ -219,23 +342,22 @@
   async function loadCategories() {
     const result = await api("/categories");
     if (!result.ok) {
-      $("categoriesBody").innerHTML = `<tr><td colspan="5">${escapeHtml(
+      $("categoriesBody").innerHTML = `<tr><td colspan="4">${escapeHtml(
         result.data?.message || "Yüklenemedi"
       )}</td></tr>`;
       return;
     }
     categoriesCache = Array.isArray(result.data.categories) ? result.data.categories : [];
     if (!categoriesCache.length) {
-      $("categoriesBody").innerHTML = '<tr><td colspan="5">Kategori yok</td></tr>';
+      $("categoriesBody").innerHTML = '<tr><td colspan="4">Kategori yok</td></tr>';
       return;
     }
     $("categoriesBody").innerHTML = categoriesCache
       .map(
         (c) => `<tr>
         <td>${escapeHtml(c.order ?? 0)}</td>
-        <td><strong>${escapeHtml(c.name || "—")}</strong></td>
-        <td class="user-cell-sub">${escapeHtml(c.imagePath || "—")}</td>
-        <td class="user-cell-sub">${escapeHtml(c.id)}</td>
+        <td>${renderImageThumb(c.imagePath, categoryLabel(c))}</td>
+        <td><strong>${escapeHtml(categoryLabel(c))}</strong></td>
         <td style="text-align:right;white-space:nowrap">
           <button type="button" class="btn btn-sm btn-ghost" data-open-videos="${escapeHtml(c.id)}">Videolar</button>
           ${
@@ -258,7 +380,7 @@
       .map(
         (c) =>
           `<option value="${escapeHtml(c.id)}" ${c.id === current ? "selected" : ""}>${escapeHtml(
-            c.name || c.id
+            categoryLabel(c)
           )}</option>`
       )
       .join("");
@@ -283,34 +405,35 @@
     const categoryId = $("videoCategorySelect")?.value || selectedCategoryId;
     selectedCategoryId = categoryId;
     if (!categoryId) {
-      $("videosBody").innerHTML = '<tr><td colspan="5">Önce kategori ekleyin</td></tr>';
+      $("videosBody").innerHTML = '<tr><td colspan="6">Önce kategori ekleyin</td></tr>';
       return;
     }
     const result = await api(`/categories/${encodeURIComponent(categoryId)}/videos`);
     if (!result.ok) {
-      $("videosBody").innerHTML = `<tr><td colspan="5">${escapeHtml(
+      $("videosBody").innerHTML = `<tr><td colspan="6">${escapeHtml(
         result.data?.message || "Yüklenemedi"
       )}</td></tr>`;
       return;
     }
     const videos = Array.isArray(result.data.videos) ? result.data.videos : [];
     if (!videos.length) {
-      $("videosBody").innerHTML = '<tr><td colspan="5">Bu kategoride video yok</td></tr>';
+      $("videosBody").innerHTML = '<tr><td colspan="6">Bu kategoride video yok</td></tr>';
       return;
     }
     $("videosBody").innerHTML = videos
       .map((v) => {
         const url = v.video_url || v.videoUrl || "";
+        const duration =
+          !v.duration || v.duration === "00:00" ? "Belirtilmemiş" : v.duration;
         return `<tr>
         <td>${escapeHtml(v.order ?? 0)}</td>
+        <td>${renderImageThumb(v.imagePath, humanTitle(v.title))}</td>
         <td>
-          <strong>${escapeHtml(v.title || "—")}</strong>
+          <strong>${escapeHtml(humanTitle(v.title))}</strong>
           <div class="user-cell-sub">${escapeHtml(v.description || "")}</div>
         </td>
-        <td>${escapeHtml(v.duration || "—")}</td>
-        <td class="user-cell-sub" title="${escapeHtml(url)}">${escapeHtml(
-          url ? url.slice(0, 48) + (url.length > 48 ? "…" : "") : "—"
-        )}</td>
+        <td>${escapeHtml(duration)}</td>
+        <td>${renderVideoPreview(url)}</td>
         <td style="text-align:right;white-space:nowrap">
           ${
             canManage
@@ -350,12 +473,12 @@
         .map(
           (u) => `<tr>
           <td>
-            <strong>${escapeHtml(u.full_name || "—")}</strong>
-            <div class="user-cell-sub">${escapeHtml(u.email || u.id)}</div>
+            <strong>${escapeHtml(u.full_name || "İsimsiz")}</strong>
+            <div class="user-cell-sub">${escapeHtml(u.email || "—")}</div>
           </td>
-          <td>${escapeHtml(u.main_goal || u.plan_type || "—")}</td>
-          <td>${u.isOnboardingCompleted ? "Tamam" : "Eksik"}</td>
-          <td>${escapeHtml(u.notification_frequency || (u.notifications_enabled ? "Açık" : "Kapalı"))}</td>
+          <td>${escapeHtml(goalLabel(u))}</td>
+          <td>${u.isOnboardingCompleted ? "Tamamlandı" : "Eksik"}</td>
+          <td>${escapeHtml(notificationLabel(u))}</td>
           <td style="text-align:right">
             <button type="button" class="btn btn-sm btn-ghost" data-user-detail="${escapeHtml(u.id)}">Detay</button>
           </td>
@@ -374,23 +497,42 @@
     }
   }
 
+  function detailRow(label, value) {
+    return `<div class="yogify-detail-row">
+      <span class="yogify-detail-label">${escapeHtml(label)}</span>
+      <span class="yogify-detail-value">${escapeHtml(value ?? "—")}</span>
+    </div>`;
+  }
+
   async function openUserDetail(uid) {
     const result = await api(`/users/${encodeURIComponent(uid)}`);
     if (!result.ok) {
       showToast(result.data?.message || "Detay yüklenemedi");
       return;
     }
+    const u = result.data.user || {};
+    const notifications = Array.isArray(result.data.notifications)
+      ? result.data.notifications
+      : [];
+
     $("userDetailCard").hidden = false;
-    $("userDetailSubtitle").textContent =
-      result.data.user?.full_name || result.data.user?.email || uid;
-    $("userDetailPre").textContent = JSON.stringify(
-      {
-        user: result.data.user,
-        notifications: result.data.notifications
-      },
-      null,
-      2
-    );
+    $("userDetailSubtitle").textContent = u.full_name || u.email || "Kullanıcı";
+    $("userDetailBody").innerHTML = [
+      detailRow("Ad", u.full_name || "İsimsiz"),
+      detailRow("E-posta", u.email || "—"),
+      detailRow("Cinsiyet", labelFromMap({ male: "Erkek", female: "Kadın", other: "Diğer" }, u.gender)),
+      detailRow("Yaş", u.age ?? "—"),
+      detailRow("Ana hedef", goalLabel(u)),
+      detailRow("Plan", labelFromMap(PLAN_LABELS, u.plan_type)),
+      detailRow("Boy (cm)", u.height_cm ?? "—"),
+      detailRow("Kilo (kg)", u.weight_kg ?? "—"),
+      detailRow("Hedef kilo", u.target_weight_kg ?? "—"),
+      detailRow("Kurulum", u.isOnboardingCompleted ? "Tamamlandı" : "Eksik"),
+      detailRow("Bildirim", notificationLabel(u)),
+      detailRow("Son aktif", formatDateTime(u.last_active_time)),
+      detailRow("Kayıt", formatDateTime(u.createdAt)),
+      detailRow("Bildirim kutusu", `${notifications.length} kayıt`)
+    ].join("");
   }
 
   async function refreshAll() {
@@ -412,6 +554,10 @@
 
   $("newCategoryBtn")?.addEventListener("click", () => openCategoryDialog(null));
   $("categoryCancelBtn")?.addEventListener("click", closeCategoryDialog);
+  $("categoryImagePath")?.addEventListener("input", updateDialogPreviews);
+  $("videoUrl")?.addEventListener("input", updateDialogPreviews);
+  $("videoImagePath")?.addEventListener("input", updateDialogPreviews);
+
   $("categoryForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = $("categoryId").value;
