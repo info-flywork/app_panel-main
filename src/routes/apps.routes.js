@@ -483,6 +483,35 @@ router.get("/:id/proxy/notifications", authRequired, async (req, res) => {
   return res.status(proxyStatusCode(result)).json(result);
 });
 
+/** ARCON Club / ARCONNECT: uygulama menu ogeleri (mobile_module_overrides) */
+router.get("/:id/proxy/modules", authRequired, async (req, res) => {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  const url = joinApiPath(ctx.endpoints.base, "/modules");
+  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
+  return res.status(proxyStatusCode(result)).json(result);
+});
+
+async function proxyModuleWrite(req, res, method) {
+  const ctx = await loadAppForProxy(req, res);
+  if (!ctx) return;
+  if (!isManagerRole(req.user?.role)) {
+    return res.status(403).json({ message: "Bu islem icin yetkiniz yok." });
+  }
+  const moduleKey = String(req.params.moduleKey || "").trim();
+  if (!/^[a-z0-9_]{1,80}$/i.test(moduleKey)) {
+    return res.status(400).json({ message: "Gecersiz modul anahtari." });
+  }
+  return proxyExternalWrite(req, res, ctx, {
+    url: joinApiPath(ctx.endpoints.base, `/modules/${encodeURIComponent(moduleKey)}`),
+    method,
+    defaultCreated: 200
+  });
+}
+
+router.patch("/:id/proxy/modules/:moduleKey", authRequired, (req, res) => proxyModuleWrite(req, res, "PATCH"));
+router.delete("/:id/proxy/modules/:moduleKey", authRequired, (req, res) => proxyModuleWrite(req, res, "DELETE"));
+
 router.get("/:id/proxy/purchases/:purchaseId", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);
   if (!ctx) return;

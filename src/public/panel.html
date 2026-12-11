@@ -214,6 +214,8 @@
         if (app.panelSlug === "podora") return "Podora";
         if (app.panelSlug === "logora") return "Logora";
         if (app.panelSlug === "pdfology") return "File Reader";
+        if (app.panelSlug === "arconclub") return "ARCON Club";
+        if (app.panelSlug === "arconnect") return "ARCONNECT";
         if (app.panelSlug) return app.panelSlug;
         return "Genel";
       }
@@ -253,6 +255,8 @@
         if (app.panelSlug === "podora") return "Podora paneli";
         if (app.panelSlug === "logora") return "Logora paneli";
         if (app.panelSlug === "pdfology") return "File Reader paneli";
+        if (app.panelSlug === "arconclub") return "ARCON Club paneli";
+        if (app.panelSlug === "arconnect") return "ARCONNECT paneli";
         if (app.panelSlug) return app.panelSlug;
         return "Genel ayarlar";
       }
@@ -404,6 +408,8 @@
         if (app.panelSlug === "podora") return `/apps/${app.id}/podora`;
         if (app.panelSlug === "logora") return `/apps/${app.id}/logora`;
         if (app.panelSlug === "pdfology") return `/apps/${app.id}/pdfology`;
+        if (app.panelSlug === "arconclub") return `/apps/${app.id}/arconclub`;
+        if (app.panelSlug === "arconnect") return `/apps/${app.id}/arconnect`;
         return `/apps/${app.id}/edit`;
       }
 

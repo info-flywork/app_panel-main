@@ -130,6 +130,12 @@ function resolvePanelApiKey(app) {
   if (app?.panelSlug === "pdfology" && env.pdfologyPanelApiKey) {
     return env.pdfologyPanelApiKey;
   }
+  if (app?.panelSlug === "arconclub" && env.arconclubPanelApiKey) {
+    return env.arconclubPanelApiKey;
+  }
+  if (app?.panelSlug === "arconnect" && env.arconnectPanelApiKey) {
+    return env.arconnectPanelApiKey;
+  }
 
   return null;
 }
@@ -173,7 +179,9 @@ function buildPanelHeaders(app) {
     app?.panelSlug === "practigram" ||
     app?.panelSlug === "podora" ||
     app?.panelSlug === "logora" ||
-    app?.panelSlug === "pdfology"
+    app?.panelSlug === "pdfology" ||
+    app?.panelSlug === "arconclub" ||
+    app?.panelSlug === "arconnect"
   ) {
     headers.Authorization = `Bearer ${key}`;
   }

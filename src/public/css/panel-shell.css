@@ -427,6 +427,34 @@ body.theme-filechat.shell-body {
     var(--bg);
 }
 
+body.theme-arconclub {
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: rgba(180, 83, 9, 0.12);
+  --accent-glow: rgba(180, 83, 9, 0.25);
+}
+
+body.theme-arconclub.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(180, 83, 9, 0.12), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(17, 24, 39, 0.08), transparent),
+    var(--bg);
+}
+
+body.theme-arconnect {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent-glow: rgba(79, 70, 229, 0.25);
+}
+
+body.theme-arconnect.shell-body {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% -10%, rgba(79, 70, 229, 0.14), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(129, 140, 248, 0.1), transparent),
+    var(--bg);
+}
+
 body.theme-pdfology.shell-body {
   background:
     radial-gradient(ellipse 70% 50% at 0% -10%, rgba(194, 65, 12, 0.14), transparent),
@@ -1574,6 +1602,18 @@ body.theme-sixpack30.shell-body {
   --card-accent: #0891b2;
   --card-accent-soft: rgba(8, 145, 178, 0.12);
   --card-accent-glow: rgba(8, 145, 178, 0.2);
+}
+
+.app-card[data-theme="arconclub"] {
+  --card-accent: #b45309;
+  --card-accent-soft: rgba(180, 83, 9, 0.12);
+  --card-accent-glow: rgba(180, 83, 9, 0.2);
+}
+
+.app-card[data-theme="arconnect"] {
+  --card-accent: #4f46e5;
+  --card-accent-soft: rgba(79, 70, 229, 0.12);
+  --card-accent-glow: rgba(79, 70, 229, 0.2);
 }
 
 .app-card[data-theme="pdfology"] {
@@ -2942,4 +2982,19 @@ dialog.panel-dialog .dialog-actions {
   line-height: 1.55;
   color: #0f172a;
   white-space: normal;
+}
+
+/* ARCON Club / ARCONNECT kullanıcı tablosu: 7 sütun, genel #view-users sabit genişliklerini kullanmaz */
+#view-users .data-table.arcon-users-table {
+  table-layout: auto;
+}
+
+#view-users .data-table.arcon-users-table th,
+#view-users .data-table.arcon-users-table td {
+  width: auto;
+}
+
+#view-users .data-table.arcon-users-table td:nth-child(5),
+#view-users .data-table.arcon-users-table td:nth-child(6) {
+  white-space: nowrap;
 }

@@ -57,6 +57,9 @@ const env = {
   podoraPanelApiKey: process.env.PODORA_PANEL_API_KEY || "",
   logoraPanelApiKey: process.env.LOGORA_PANEL_API_KEY || "",
   pdfologyPanelApiKey: process.env.PDFOLOGY_PANEL_API_KEY || "",
+  /** ARCON Club + ARCONNECT ayni ARCON sunucusunu kullanir (ARCON_PANEL_API_KEY); ayri verilmezse ortak anahtar */
+  arconclubPanelApiKey: process.env.ARCONCLUB_PANEL_API_KEY || process.env.ARCON_PANEL_API_KEY || "",
+  arconnectPanelApiKey: process.env.ARCONNECT_PANEL_API_KEY || process.env.ARCON_PANEL_API_KEY || "",
   /** RevenueCat REST API v2 — app bazli key, yoksa global key fallback */
   friendifyRevenuecatApiKey: process.env.FRIENDIFY_REVENUECAT_API_KEY || "",
   mindcoachRevenuecatApiKey: process.env.MINDCOACH_REVENUECAT_API_KEY || "",

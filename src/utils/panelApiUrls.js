@@ -25,6 +25,8 @@ const PRODUCTION_PANEL_API_URLS = {
   podora: "https://podora.fly-work.com/panel/v1",
   logora: "https://logora.fly-work.com/panel/v1",
   pdfology: "https://pdfology.fly-work.com/panel/v1",
+  arconclub: "https://arconai.net/app/api/panel/v1/club",
+  arconnect: "https://arconai.net/app/api/panel/v1/arconnect",
   sixpack30: "https://sixpack30.fly-work.com/panel",
 };
 

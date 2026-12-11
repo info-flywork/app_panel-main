@@ -214,6 +214,11 @@ app.get("/apps/:id/pdfology", authRequired, (_, res) => {
   return res.sendFile(path.join(__dirname, "public", "apps-pdfology.html"));
 });
 
+// ARCON Club ve ARCONNECT ayni ARCON sunucusunu kullanir; sayfa ortak, tema/ad slug'a gore
+app.get(["/apps/:id/arconclub", "/apps/:id/arconnect"], authRequired, (_, res) => {
+  return res.sendFile(path.join(__dirname, "public", "apps-arcon.html"));
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/apps/:id/yogify", yogifyRoutes);
 app.use("/api/apps", appsRoutes);
