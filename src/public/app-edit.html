@@ -323,7 +323,7 @@
       const cancelBtn = document.getElementById("cancelBtn");
       const deleteAppBtn = document.getElementById("deleteAppBtn");
 
-      const appId = Number(window.location.pathname.split("/")[2]);
+      const appId = Number((window.location.pathname.match(/\/apps\/(\d+)/) || [])[1]);
       let loadedApp = null;
 
       function goBack() {

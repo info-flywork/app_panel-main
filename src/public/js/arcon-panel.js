@@ -4,9 +4,10 @@
  * Ekranlar: Özet, Kullanıcılar (+ profil), Bildirimler, ARCONNECT, To-Do, Destek, MAG, Modüller, Uygulama ayarları.
  */
 (function () {
-  const parts = window.location.pathname.split("/");
-  const appId = Number(parts[2]);
-  const slug = String(parts[3] || "").toLowerCase();
+  // /apps/:id/:slug — başka bir panelin içinden önekli yolla da açılabilir (ör. /uygulama-paneli/apps/58/arconclub)
+  const route = window.location.pathname.match(/\/apps\/(\d+)\/([^/?#]+)/) || [];
+  const appId = Number(route[1]);
+  const slug = String(route[2] || "").toLowerCase();
   if (!Number.isInteger(appId) || appId < 1) {
     document.body.innerHTML =
       '<main class="page-content"><div class="alert alert-error">Geçersiz uygulama.</div></main>';

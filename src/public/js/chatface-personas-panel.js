@@ -1,5 +1,5 @@
 (function () {
-  const appId = Number(window.location.pathname.split("/")[2]);
+  const appId = Number((window.location.pathname.match(/\/apps\/(\d+)/) || [])[1]);
   if (!Number.isInteger(appId) || appId < 1) return;
 
   let personasPage = 1;
