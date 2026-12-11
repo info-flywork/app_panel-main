@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ARCON — Panel</title>
     <link rel="stylesheet" href="/css/panel-shell.css" />
+    <link rel="stylesheet" href="/css/arcon-panel.css" />
   </head>
   <!-- ARCON Club (/apps/:id/arconclub) ve ARCONNECT (/apps/:id/arconnect) ortak sayfası; tema slug'a göre JS ile eklenir -->
   <body class="shell-body">
@@ -18,14 +19,21 @@
           </div>
         </div>
         <a href="/panel" class="nav-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" /></svg>
           Uygulamalara dön
         </a>
+        <div class="ap-nav-label">Uygulama</div>
         <button type="button" class="nav-link active" data-view="overview">Özet</button>
         <button type="button" class="nav-link" data-view="users">Kullanıcılar</button>
+        <button type="button" class="nav-link" data-view="push">Bildirimler</button>
+        <div class="ap-nav-label">ARCON içerikleri</div>
+        <button type="button" class="nav-link" data-view="talk">ARCONNECT</button>
+        <button type="button" class="nav-link" data-view="todo">To-Do</button>
+        <button type="button" class="nav-link" data-view="helpdesk">Destek</button>
+        <button type="button" class="nav-link" data-view="mag" id="navMag">MAG</button>
+        <div class="ap-nav-label">Yapılandırma</div>
         <button type="button" class="nav-link" data-view="modules">Modüller</button>
+        <button type="button" class="nav-link" data-view="settings">Uygulama ayarları</button>
         <div style="flex: 1"></div>
         <button type="button" class="nav-link" id="settingsBtn" data-manager-only>Bağlantı ayarları</button>
       </aside>
@@ -58,95 +66,68 @@
             Salt okunur mod: verileri görüntüleyebilirsiniz, değişiklik yapamazsınız.
           </div>
 
+          <!-- ÖZET -->
           <div id="view-overview" class="view-panel active">
-            <section class="stat-grid stat-grid--4">
-              <article class="card stat-card">
-                <div class="stat-label">Toplam kullanıcı</div>
-                <div class="stat-value loading" id="statTotalUsers">—</div>
-              </article>
-              <article class="card stat-card">
-                <div class="stat-label">Açık oturumu olan</div>
-                <div class="stat-value loading" id="statActiveUsers">—</div>
-              </article>
-              <article class="card stat-card">
-                <div class="stat-label">Son 7 gün aktif</div>
-                <div class="stat-value loading" id="statActive7d">—</div>
-              </article>
-              <article class="card stat-card">
-                <div class="stat-label">Bugün aktif</div>
-                <div class="stat-value loading" id="statActiveToday">—</div>
-              </article>
-            </section>
-            <section class="stat-grid stat-grid--3" style="margin-bottom: 16px">
-              <article class="card stat-card">
-                <div class="stat-label">Bugün giriş</div>
-                <div class="stat-value loading" id="statLoginsToday">—</div>
-              </article>
-              <article class="card stat-card">
-                <div class="stat-label">Bugün yeni kullanıcı</div>
-                <div class="stat-value loading" id="statNewToday">—</div>
-              </article>
-              <article class="card stat-card">
-                <div class="stat-label">Bildirim alan cihaz</div>
-                <div class="stat-value loading" id="statPushDevices">—</div>
-              </article>
-            </section>
-            <p class="field-hint" id="analyseHint" style="margin: -8px 0 16px"></p>
-            <div id="insightGrid" class="analytics-grid" style="margin-bottom: 16px"></div>
-            <section class="card card-padded">
+            <div id="kpiGrid" class="ap-kpi-grid"></div>
+            <p class="field-hint" id="analyseHint"></p>
+            <div id="analyseError" class="alert alert-error" hidden></div>
+            <section class="card card-padded ap-section">
               <div class="card-header">
-                <div>
-                  <h2>Son 30 gün</h2>
-                  <p>Uygulamaya girişler ve ilk kez giriş yapan kullanıcılar</p>
-                </div>
+                <div><h2>Son 30 gün</h2><p id="dailyHint">Günlük aktif kullanıcı, giriş ve yeni kullanıcı</p></div>
+                <div class="ap-legend" id="dailyLegend"></div>
               </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Tarih</th>
-                      <th>Giriş</th>
-                      <th>Yeni kullanıcı</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dailyBody"></tbody>
-                </table>
-              </div>
-              <div id="analyseError" class="alert alert-error" hidden></div>
+              <div id="dailyChart" class="ap-chart"></div>
+            </section>
+            <div class="ap-grid-2">
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Haftalık büyüme</h2><p>Son 12 hafta</p></div><div class="ap-legend" id="weeklyLegend"></div></div>
+                <div id="weeklyChart" class="ap-chart ap-chart--sm"></div>
+              </section>
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Ne zaman kullanılıyor?</h2><p id="heatHint">Gün × saat yoğunluğu</p></div></div>
+                <div id="heatmap"></div>
+              </section>
+            </div>
+            <div class="ap-grid-3" id="distGrid"></div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>En çok kullanılan AI modülleri</h2><p>Bu uygulamanın kullanıcıları · son 30 gün (web + uygulama)</p></div></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Modül</th><th>Ziyaret</th><th>Kişi</th><th>Süre</th><th></th></tr></thead>
+                <tbody id="topModulesBody"></tbody>
+              </table></div>
             </section>
           </div>
 
+          <!-- KULLANICILAR -->
           <div id="view-users" class="view-panel">
             <section class="card card-padded">
               <div class="card-header">
-                <div>
-                  <h2>Kullanıcılar</h2>
-                  <p id="usersMeta">Liste yükleniyor...</p>
-                </div>
+                <div><h2>Kullanıcılar</h2><p id="usersMeta">Liste yükleniyor...</p></div>
               </div>
-              <div class="toolbar-row" style="margin-bottom: 14px; flex-wrap: wrap">
+              <div class="toolbar-row ap-toolbar">
                 <input id="userSearch" class="input input-search" type="search" placeholder="Ad, e-posta veya ID ara..." />
-                <select class="select" id="userStatusFilter" style="width: auto">
-                  <option value="">Tümü</option>
+                <select class="select" id="userStatusFilter">
+                  <option value="">Tüm durumlar</option>
                   <option value="active">Oturumu açık</option>
                   <option value="inactive">Oturumu kapalı</option>
                 </select>
-                <button type="button" class="btn btn-primary btn-sm" id="userSearchBtn">Ara</button>
+                <select class="select" id="userRoleFilter"><option value="">Tüm roller</option></select>
+                <select class="select" id="userPlatformFilter">
+                  <option value="">Tüm platformlar</option>
+                  <option value="ios">iOS</option>
+                  <option value="android">Android</option>
+                </select>
+                <select class="select" id="userSort">
+                  <option value="">Son görülme</option>
+                  <option value="first">İlk giriş</option>
+                  <option value="sessions">Oturum sayısı</option>
+                  <option value="name">Ad</option>
+                </select>
                 <button type="button" class="btn btn-sm btn-ghost" id="userClearBtn">Temizle</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table arcon-users-table">
-                  <thead>
-                    <tr>
-                      <th>Kullanıcı</th>
-                      <th>Rol</th>
-                      <th>Durum</th>
-                      <th>Cihaz</th>
-                      <th>Son görülme</th>
-                      <th>İlk giriş</th>
-                      <th></th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th>Cihaz</th><th>30 gün</th><th>Son görülme</th><th>İlk giriş</th></tr></thead>
                   <tbody id="usersBody"></tbody>
                 </table>
               </div>
@@ -158,12 +139,194 @@
             </section>
           </div>
 
+          <!-- BİLDİRİMLER -->
+          <div id="view-push" class="view-panel">
+            <div id="pushStatus" class="alert" hidden></div>
+            <div class="ap-grid-2 ap-grid-2--wide">
+              <section class="card card-padded">
+                <div class="card-header"><div><h2>Bildirim gönder</h2><p id="pushReach">—</p></div></div>
+                <form id="pushForm">
+                  <div class="field">
+                    <label for="pushTarget">Kime</label>
+                    <select id="pushTarget" class="select">
+                      <option value="all">Tüm kullanıcılar</option>
+                      <option value="active7d">Son 7 günde aktif olanlar</option>
+                      <option value="role">Bir rol</option>
+                      <option value="users">Seçtiğim kişiler</option>
+                    </select>
+                  </div>
+                  <div class="field" id="pushRoleWrap" hidden>
+                    <label for="pushRole">Rol</label>
+                    <select id="pushRole" class="select"></select>
+                  </div>
+                  <div class="field" id="pushUsersWrap" hidden>
+                    <label for="pushUserSearch">Kişiler</label>
+                    <div id="pushChips" class="ap-chips"></div>
+                    <input id="pushUserSearch" class="input" placeholder="Ad veya e-posta yazın..." autocomplete="off" />
+                    <div id="pushUserResults" class="ap-suggest" hidden></div>
+                  </div>
+                  <div class="field">
+                    <label for="pushTitle">Başlık <span class="ap-count" id="pushTitleCount">0/80</span></label>
+                    <input id="pushTitle" class="input" maxlength="80" placeholder="ör. Yeni özellik yayında" />
+                  </div>
+                  <div class="field">
+                    <label for="pushBody">Metin <span class="ap-count" id="pushBodyCount">0/300</span></label>
+                    <textarea id="pushBody" class="input" rows="4" maxlength="300" placeholder="Bildirimde görünecek metin"></textarea>
+                  </div>
+                  <div class="ap-reach" id="pushPreviewCount">Hedef seçin</div>
+                  <div id="pushError" class="alert alert-error" hidden></div>
+                  <div class="dialog-actions" style="justify-content: flex-end">
+                    <button type="submit" class="btn btn-primary" id="pushSendBtn" data-manager-only>Gönder</button>
+                  </div>
+                </form>
+              </section>
+              <section class="card card-padded ap-phone-card">
+                <div class="ap-phone">
+                  <div class="ap-phone-time" id="phoneTime">09:41</div>
+                  <div class="ap-notif">
+                    <div class="ap-notif-head">
+                      <img id="phoneIcon" alt="" />
+                      <span id="phoneApp">ARCON</span>
+                      <span class="ap-notif-when">şimdi</span>
+                    </div>
+                    <strong id="phoneTitle">Başlık</strong>
+                    <p id="phoneBody">Bildirim metni burada görünür.</p>
+                  </div>
+                </div>
+                <p class="field-hint" style="text-align: center">Önizleme · İngilizce kullanan kişilere metin olduğu gibi gider</p>
+              </section>
+            </div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Gönderim geçmişi</h2><p>Panelden gönderilen son 50 bildirim</p></div></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Tarih</th><th>Bildirim</th><th>Hedef</th><th>Ulaşan</th><th>Cihaz</th><th>Gönderen</th></tr></thead>
+                <tbody id="pushLogBody"></tbody>
+              </table></div>
+            </section>
+          </div>
+
+          <!-- ARCONNECT / TALK -->
+          <div id="view-talk" class="view-panel">
+            <p class="field-hint ap-scope">ARCON geneli · mesaj içerikleri gösterilmez, birebir sohbetlerin adı gizlidir.</p>
+            <div id="talkKpis" class="ap-kpi-grid"></div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Mesaj ve arama hacmi</h2><p>Son 30 gün</p></div><div class="ap-legend" id="talkLegend"></div></div>
+              <div id="talkChart" class="ap-chart"></div>
+            </section>
+            <div class="ap-grid-2">
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>En hareketli sohbetler</h2><p>Son 30 gün</p></div></div>
+                <div class="table-wrap"><table class="data-table">
+                  <thead><tr><th>Sohbet</th><th>Üye</th><th>Mesaj</th><th>Son mesaj</th></tr></thead>
+                  <tbody id="talkChannelsBody"></tbody>
+                </table></div>
+              </section>
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Mesaj yoğunluğu</h2><p>Gün × saat · son 4 hafta</p></div></div>
+                <div id="talkHeatmap"></div>
+                <h3 class="ap-h3">En çok yazanlar</h3>
+                <div id="talkSenders"></div>
+              </section>
+            </div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Son aramalar</h2><p>Sesli ve görüntülü</p></div></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Başlangıç</th><th>Tür</th><th>Sohbet</th><th>Başlatan</th><th>Katılan</th><th>Süre</th></tr></thead>
+                <tbody id="talkCallsBody"></tbody>
+              </table></div>
+            </section>
+          </div>
+
+          <!-- TO-DO -->
+          <div id="view-todo" class="view-panel">
+            <p class="field-hint ap-scope">ARCON geneli · kişisel görevlerin başlıkları gösterilmez.</p>
+            <div id="todoKpis" class="ap-kpi-grid"></div>
+            <div class="ap-grid-2">
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Açılan / tamamlanan</h2><p>Son 30 gün</p></div><div class="ap-legend" id="todoLegend"></div></div>
+                <div id="todoChart" class="ap-chart ap-chart--sm"></div>
+              </section>
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Kimde ne kadar iş var?</h2><p>Açık görevler</p></div></div>
+                <div id="todoAssignees"></div>
+              </section>
+            </div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Ekip görevleri</h2><p>Önce açık olanlar, teslim tarihine göre</p></div></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Görev</th><th>Durum</th><th>Atanan</th><th>Teslim</th><th>Oluşturan</th></tr></thead>
+                <tbody id="todoTasksBody"></tbody>
+              </table></div>
+            </section>
+          </div>
+
+          <!-- DESTEK -->
+          <div id="view-helpdesk" class="view-panel">
+            <p class="field-hint ap-scope">ARCON geneli · webdeki Destek ile aynı talepler.</p>
+            <div id="hdKpis" class="ap-kpi-grid"></div>
+            <div class="ap-grid-2">
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Açılan talepler</h2><p>Son 30 gün</p></div></div>
+                <div id="hdChart" class="ap-chart ap-chart--sm"></div>
+              </section>
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Kategoriler</h2><p>Tüm zamanlar</p></div></div>
+                <div id="hdCategories"></div>
+              </section>
+            </div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Talepler</h2><p id="hdMeta">—</p></div></div>
+              <div class="toolbar-row ap-toolbar">
+                <input id="hdSearch" class="input input-search" type="search" placeholder="Konu, #numara veya açan kişi..." />
+                <select class="select" id="hdStatus">
+                  <option value="active">Açık + devam eden</option>
+                  <option value="">Tümü</option>
+                  <option value="open">Açık</option>
+                  <option value="in_progress">Devam ediyor</option>
+                  <option value="closed">Kapalı</option>
+                </select>
+              </div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>#</th><th>Konu</th><th>Açan</th><th>Durum</th><th>Öncelik</th><th>Mesaj</th><th>Son hareket</th></tr></thead>
+                <tbody id="hdBody"></tbody>
+              </table></div>
+              <div class="toolbar-row" style="margin-top: 14px; justify-content: flex-end">
+                <button type="button" class="btn btn-sm" id="hdPrevBtn" disabled>Önceki</button>
+                <button type="button" class="btn btn-sm" id="hdNextBtn" disabled>Sonraki</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- MAG -->
+          <div id="view-mag" class="view-panel">
+            <p class="field-hint ap-scope">ARCON MAG · ARCON Club ve webde yayınlanan haberler.</p>
+            <div id="magKpis" class="ap-kpi-grid"></div>
+            <div class="ap-grid-2">
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Okunma</h2><p>Son 30 gün</p></div></div>
+                <div id="magChart" class="ap-chart ap-chart--sm"></div>
+              </section>
+              <section class="card card-padded ap-section">
+                <div class="card-header"><div><h2>Kategoriler</h2><p>Haber ve okunma sayısı</p></div></div>
+                <div id="magCategories"></div>
+              </section>
+            </div>
+            <section class="card card-padded ap-section">
+              <div class="card-header"><div><h2>Haberler</h2><p>Son 60 haber</p></div></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Haber</th><th>Kategori</th><th>Yayın</th><th>Görüntülenme</th><th>Okuyan</th><th>Okunma oranı</th><th>Beğeni</th><th>Kaydeden</th></tr></thead>
+                <tbody id="magBody"></tbody>
+              </table></div>
+            </section>
+          </div>
+
+          <!-- MODÜLLER -->
           <div id="view-modules" class="view-panel">
             <section class="card card-padded">
               <div class="card-header">
                 <div>
                   <h2>Uygulama menüsü</h2>
-                  <p id="modulesMeta">
+                  <p>
                     Uygulamada hangi modüllerin görüneceği, sırası, başlığı ve görünümü. Yetkiler webdekiyle aynı
                     kalır: burada gizlenen modül yetkisi olsa bile bu uygulamada görünmez.
                   </p>
@@ -171,37 +334,98 @@
               </div>
               <div class="table-wrap">
                 <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Sıra</th>
-                      <th>Modül</th>
-                      <th>Grup</th>
-                      <th>Görünüm</th>
-                      <th>Min. sürüm</th>
-                      <th>Durum</th>
-                      <th></th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>Sıra</th><th>Modül</th><th>Grup</th><th>Görünüm</th><th>Min. sürüm</th><th>Durum</th><th></th></tr></thead>
                   <tbody id="modulesBody"></tbody>
                 </table>
               </div>
-              <p class="field-hint" style="margin-top: 10px">
-                Değişiklikler uygulamada bir sonraki menü yenilemesinde (en geç ~5 dk) görünür.
-              </p>
+              <p class="field-hint" style="margin-top: 10px">Değişiklikler uygulamada bir sonraki menü yenilemesinde (en geç ~5 dk) görünür.</p>
               <div id="modulesError" class="alert alert-error" hidden></div>
             </section>
+          </div>
+
+          <!-- UYGULAMA AYARLARI -->
+          <div id="view-settings" class="view-panel">
+            <div class="ap-grid-2 ap-grid-2--wide">
+              <section class="card card-padded">
+                <div class="card-header">
+                  <div><h2>Zorunlu güncelleme</h2><p id="versionMeta">Eski sürümleri mağaza ekranına kilitler.</p></div>
+                </div>
+                <form id="versionForm">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="verMin">Min. sürüm</label>
+                      <input id="verMin" class="input" placeholder="1.0.13" />
+                    </div>
+                    <div class="field">
+                      <label for="verBuild">Min. build</label>
+                      <input id="verBuild" class="input" type="number" min="0" step="1" placeholder="42" />
+                      <p class="field-hint">Bu numaradan küçük build'ler kilitlenir. 0 = kapalı.</p>
+                    </div>
+                  </div>
+                  <label class="checkbox-row"><input type="checkbox" id="verForce" /> Zorla (atlanamaz)</label>
+                  <div class="field">
+                    <label for="verMessage">Kullanıcıya mesaj</label>
+                    <input id="verMessage" class="input" maxlength="255" />
+                  </div>
+                  <div class="field">
+                    <label for="verIos">App Store bağlantısı</label>
+                    <input id="verIos" class="input" placeholder="https://apps.apple.com/app/id..." />
+                  </div>
+                  <div class="field">
+                    <label for="verAndroid">Google Play bağlantısı</label>
+                    <input id="verAndroid" class="input" placeholder="https://play.google.com/store/apps/details?id=..." />
+                  </div>
+                  <div id="versionError" class="alert alert-error" hidden></div>
+                  <div class="dialog-actions" style="justify-content: flex-end">
+                    <button type="submit" class="btn btn-primary" data-manager-only>Kaydet</button>
+                  </div>
+                </form>
+              </section>
+              <section class="card card-padded" id="extSection">
+                <div class="card-header">
+                  <div><h2>Ayrı uygulama olarak açılanlar</h2><p>Uygulama yüklüyse o açılır, değilse mağazaya gider.</p></div>
+                </div>
+                <div id="extList"></div>
+              </section>
+            </div>
           </div>
         </main>
       </div>
     </div>
 
-    <dialog id="userDialog" class="panel-dialog panel-dialog--wide">
-      <div class="dialog-body">
-        <h2 id="userDialogTitle">Kullanıcı</h2>
-        <p class="field-hint" id="userDialogSub"></p>
+    <!-- Kullanıcı profili (sağdan açılan panel) -->
+    <dialog id="userDialog" class="ap-drawer">
+      <div class="ap-drawer-body">
+        <div class="ap-drawer-head">
+          <div class="ap-avatar" id="userAvatar">?</div>
+          <div style="flex: 1; min-width: 0">
+            <h2 id="userDialogTitle">Kullanıcı</h2>
+            <p class="field-hint" id="userDialogSub"></p>
+          </div>
+          <button type="button" class="btn btn-sm" id="userCloseBtn">Kapat</button>
+        </div>
+        <div class="ap-drawer-actions" data-manager-only>
+          <button type="button" class="btn btn-sm" id="userPushBtn">Bildirim gönder</button>
+          <button type="button" class="btn btn-sm btn-danger" id="userRevokeAllBtn">Tüm oturumları kapat</button>
+        </div>
         <div id="userDialogContent"><p class="user-cell-sub">Yükleniyor...</p></div>
+      </div>
+    </dialog>
+
+    <dialog id="ticketDialog" class="panel-dialog panel-dialog--wide">
+      <div class="dialog-body">
+        <h2 id="ticketTitle">Talep</h2>
+        <p class="field-hint" id="ticketSub"></p>
+        <div id="ticketContent"></div>
         <div class="dialog-actions">
-          <button type="button" class="btn" id="userCloseBtn">Kapat</button>
+          <select class="select" id="ticketStatus" style="width: auto" data-manager-only>
+            <option value="open">Açık</option>
+            <option value="in_progress">Devam ediyor</option>
+            <option value="closed">Kapalı</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="ticketSaveBtn" data-manager-only>Durumu kaydet</button>
+          <span style="flex: 1"></span>
+          <button type="button" class="btn" id="ticketCloseBtn">Kapat</button>
         </div>
       </div>
     </dialog>
@@ -215,18 +439,18 @@
         <div class="field">
           <label for="moduleTitle">Başlık</label>
           <input id="moduleTitle" class="input" maxlength="120" />
-          <p class="field-hint" id="moduleTitleHint">Boş bırakılırsa varsayılan başlık kullanılır.</p>
+          <p class="field-hint">Boş bırakılırsa varsayılan başlık kullanılır.</p>
         </div>
         <div class="form-grid-2">
           <div class="field">
             <label for="moduleSort">Sıra</label>
             <input id="moduleSort" class="input" type="number" step="1" placeholder="Varsayılan" />
-            <p class="field-hint">Küçük sayı önce gelir. Boş = varsayılan sıra.</p>
+            <p class="field-hint">Küçük sayı önce gelir.</p>
           </div>
           <div class="field">
             <label for="moduleMinVersion">Min. uygulama sürümü</label>
             <input id="moduleMinVersion" class="input" placeholder="ör. 1.0.5" />
-            <p class="field-hint">Daha eski sürümler bu modülü görmez.</p>
+            <p class="field-hint">Daha eski sürümler görmez.</p>
           </div>
         </div>
         <div class="field">
@@ -236,7 +460,7 @@
             <option value="native">Yerli ekran (native)</option>
             <option value="webview">Web sayfası (webview)</option>
           </select>
-          <p class="field-hint">Yerli ekranı olmayan modüller uygulamada yine web sayfası olarak açılır.</p>
+          <p class="field-hint">Yerli ekranı olmayan modüller yine web sayfası olarak açılır.</p>
         </div>
         <div id="moduleFormError" class="alert alert-error" hidden></div>
         <div class="dialog-actions">
@@ -250,6 +474,7 @@
 
     <div id="toast" class="toast hidden"></div>
     <script src="/js/panel-auth.js"></script>
+    <script src="/js/arcon-charts.js"></script>
     <script src="/js/arcon-panel.js"></script>
   </body>
 </html>

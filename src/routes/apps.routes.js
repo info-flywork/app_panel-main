@@ -483,34 +483,56 @@ router.get("/:id/proxy/notifications", authRequired, async (req, res) => {
   return res.status(proxyStatusCode(result)).json(result);
 });
 
-/** ARCON Club / ARCONNECT: uygulama menu ogeleri (mobile_module_overrides) */
-router.get("/:id/proxy/modules", authRequired, async (req, res) => {
-  const ctx = await loadAppForProxy(req, res);
-  if (!ctx) return;
-  const url = joinApiPath(ctx.endpoints.base, "/modules");
-  const result = await requestExternalUrl(url, externalRequestOptions(ctx.app, { expectJson: true }));
-  return res.status(proxyStatusCode(result)).json(result);
-});
+/**
+ * ARCON Club / ARCONNECT: ARCON sunucusundaki panel API'sine genel gecis.
+ *   /api/apps/:id/arcon/<yol>  ->  {api_base_url}/<yol>   (yol izin listesinde olmali)
+ * Okuma herkes, yazma (POST/PUT/PATCH/DELETE) yalnizca SUPER_ADMIN / ADMIN.
+ */
+const ARCON_SLUGS = new Set(["arconclub", "arconnect"]);
+const ARCON_PATH_RE =
+  /^(analyse|users|roles|version|external-apps|push|talk|todo|helpdesk|mag|modules)(\/[A-Za-z0-9_-]{1,80}){0,2}$/;
 
-async function proxyModuleWrite(req, res, method) {
+router.all("/:id/arcon/*", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);
   if (!ctx) return;
-  if (!isManagerRole(req.user?.role)) {
+  if (!ARCON_SLUGS.has(String(ctx.app.panelSlug || "").toLowerCase())) {
+    return res.status(404).json({ message: "Bu uc yalnizca ARCON uygulamalari icindir." });
+  }
+  const sub = String(req.params[0] || "").replace(/\/+$/, "");
+  if (!ARCON_PATH_RE.test(sub)) {
+    return res.status(400).json({ message: "Gecersiz yol." });
+  }
+  const method = req.method.toUpperCase();
+  if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    return res.status(405).json({ message: "Desteklenmeyen metot." });
+  }
+  // Bildirim hedef sayimi (dryRun) yazma degildir; izleyiciler de gorebilir
+  const isDryRun = sub === "push" && method === "POST" && req.body?.dryRun === true;
+  if (method !== "GET" && !isDryRun && !isManagerRole(req.user?.role)) {
     return res.status(403).json({ message: "Bu islem icin yetkiniz yok." });
   }
-  const moduleKey = String(req.params.moduleKey || "").trim();
-  if (!/^[a-z0-9_]{1,80}$/i.test(moduleKey)) {
-    return res.status(400).json({ message: "Gecersiz modul anahtari." });
-  }
-  return proxyExternalWrite(req, res, ctx, {
-    url: joinApiPath(ctx.endpoints.base, `/modules/${encodeURIComponent(moduleKey)}`),
-    method,
-    defaultCreated: 200
-  });
-}
 
-router.patch("/:id/proxy/modules/:moduleKey", authRequired, (req, res) => proxyModuleWrite(req, res, "PATCH"));
-router.delete("/:id/proxy/modules/:moduleKey", authRequired, (req, res) => proxyModuleWrite(req, res, "DELETE"));
+  const qIndex = req.originalUrl.indexOf("?");
+  const qs = qIndex >= 0 ? req.originalUrl.slice(qIndex) : "";
+  const url = joinApiPath(ctx.endpoints.base, `/${sub}`) + qs;
+  let body;
+  if (method !== "GET" && method !== "DELETE") {
+    body = req.body && typeof req.body === "object" ? { ...req.body } : {};
+    // Push gecmisinde gonderen panel kullanicisi gorunsun
+    if (sub === "push") body.sentBy = req.user?.name || req.user?.email || "";
+  }
+  const slow = sub === "analyse" || (sub === "push" && method === "POST" && !body?.dryRun);
+  const result = await requestExternalUrl(
+    url,
+    externalRequestOptions(ctx.app, {
+      method,
+      body,
+      expectJson: true,
+      timeoutMs: slow ? 120000 : undefined
+    })
+  );
+  return res.status(proxyStatusCode(result)).json(result);
+});
 
 router.get("/:id/proxy/purchases/:purchaseId", authRequired, async (req, res) => {
   const ctx = await loadAppForProxy(req, res);

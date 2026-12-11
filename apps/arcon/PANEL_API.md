@@ -22,25 +22,38 @@ Panel sayfası ikisi için ortak: `src/public/apps-arcon.html` + `src/public/js/
 
 ## Uçlar (sözleşme v2)
 
-| Metot  | Yol              | Açıklama |
-|--------|------------------|----------|
-| GET    | `/health`        | `{ok, service, app, contractVersion}` |
-| GET    | `/analyse`       | `summary` (totalUsers, activeUsers, activeUsers7d, activeUsersToday, loginsToday, newUsersToday, pushDevices), `daily` (30 gün: logins, newUsers), `platforms`, `versions`, `minVersion` |
-| GET    | `/users`         | `page`, `limit`, `search` (ad / e-posta / id), `status=active\|inactive` → `data` + `pagination` |
-| GET    | `/users/:id`     | Kullanıcı + `extras.sessions` (oturumlar) + `extras.devices` (push belirteci dönmez) |
-| GET    | `/modules`       | Uygulamanın menü öğeleri + özelleştirmeler (`mobile_module_overrides`) |
-| PATCH  | `/modules/:key`  | `{enabled?, sortOrder?, title?, render?: "native"\|"webview", minAppVersion?}` — `null`/boş = varsayılana dön |
-| DELETE | `/modules/:key`  | Öğedeki tüm özelleştirmeleri sil |
+Panel tarafında hepsi `/api/apps/:id/arcon/<yol>` üzerinden geçer (izin listesi `apps.routes.js` → `ARCON_PATH_RE`).
+Okuma herkes; yazma (POST/PUT/PATCH/DELETE) yalnızca `SUPER_ADMIN` / `ADMIN`. İstisna: `POST /push` + `dryRun:true` (yalnız sayım).
 
-Veri kaynakları: `api_tokens` (uygulama oturumları, `app` = `club`/`arconnect`), `api_devices` (push cihazları),
-`mobile_module_overrides`. Kullanıcı = o uygulamaya en az bir kez giriş yapmış ARCON kullanıcısı.
-Modül değişiklikleri mobil `api/v1/modules` yanıtına doğrudan yansır (uygulama ~5 dk önbellekler).
+| Metot  | Yol                    | Açıklama |
+|--------|------------------------|----------|
+| GET    | `/health`              | `{ok, service, app, contractVersion}` |
+| GET    | `/analyse`             | `summary` (DAU/7g/30g, yapışkanlık, giriş, yeni, push, başarısız giriş, benimseme), `daily` 30 gün, `weekly` 12 hafta, `heatmap` (gün×saat), `platforms`, `versions`, `roles`, `topModules`, `minVersion` |
+| GET    | `/users`               | `page`, `limit`, `search`, `status=active\|inactive`, `role=<id>`, `platform=ios\|android`, `sort=first\|name\|sessions` |
+| GET    | `/users/:id`           | Tam profil: rol, maskeli telefon, oturumlar, cihazlar, 30 gün aktiflik, modül kullanımı, Talk/To-Do/Destek/MAG sayıları, başarısız giriş |
+| POST   | `/users/:id/revoke`    | `{sessionId?}` — bu uygulamadaki oturum(lar)ı kapatır |
+| GET    | `/roles`               | `[{id, name, appUsers, users}]` |
+| GET/PUT| `/version`             | Zorunlu güncelleme (`mobile_app_versions`): `minVersion, minBuild, force, iosStoreUrl, androidStoreUrl, message` |
+| GET    | `/external-apps`       | Ayrı mağaza uygulaması olarak açılan modüller (`mobile_external_apps`) |
+| PUT    | `/external-apps/:key`  | `{enabled, name, iosScheme, iosBundleId, iosAppId, iosStoreUrl, androidScheme, androidPackage, androidStoreUrl}` |
+| GET    | `/push`                | Gönderim geçmişi (`mobile_panel_push_log`) + ulaşılabilir kişi/cihaz |
+| POST   | `/push`                | `{target: all\|active7d\|role\|users, roleId?, userIds?, title, body, dryRun?}` — eşzamanlı gönderir (FCM; ARCONNECT iOS'ta APNs) |
+| GET    | `/talk`                | ARCONNECT istatistikleri (mesaj içeriği yok, birebir sohbet adı gizli) |
+| GET    | `/todo`                | To-Do istatistikleri + ekip görevleri (kişisel görev başlığı yok) |
+| GET    | `/helpdesk`            | `status=open\|in_progress\|closed\|active`, `search`, `page` |
+| GET/PATCH | `/helpdesk/:id`     | Talep + mesajlar / `{status}` (e-posta gönderilmez) |
+| GET    | `/mag`                 | MAG haberleri + okunma / beğeni / kaydetme |
+| GET    | `/modules`             | Menü öğeleri + özelleştirmeler (`mobile_module_overrides`) |
+| PATCH  | `/modules/:key`        | `{enabled?, sortOrder?, title?, render?, minAppVersion?}` |
+| DELETE | `/modules/:key`        | Özelleştirmeleri sil |
 
-Panel tarafında modül yazma işlemleri yalnızca `SUPER_ADMIN` / `ADMIN` içindir.
+Veri: `api_tokens`, `api_devices`, `mobile_activity` (günlük aktiflik; uygulama her açıldığında saatte bir satır,
+bu sürümle birikmeye başlar), `module_visits`, `talk_*`, `todo_tasks`, `tickets`, `ak_mag_*`.
+Kullanıcı = o uygulamaya en az bir kez giriş yapmış ARCON kullanıcısı. Talk / To-Do / Destek / MAG ARCON genelidir.
 
 ## Kurulum
 
-1. ARCON sunucusuna yükle: `api/panel/index.php`, `api/panel/.htaccess`, `arcon_mobile_lib.php`, `config.php`.
+1. ARCON sunucusuna yükle: `api/panel/` klasörünün tamamı (`index.php`, `_*.php`, `.htaccess`), `arcon_mobile_lib.php`, `config.php`.
 2. ARCON `config.secrets.php` içine `ARCON_PANEL_API_KEY` ekle (uzun rastgele değer).
 3. Panel `.env` içine aynı değeri `ARCON_PANEL_API_KEY=` olarak ekle, paneli yeniden başlat.
 4. Uygulama kayıtları: `database/migrations/008_arcon_club_arconnect_apps.sql` (ya da panelden "Uygulama ekle",
